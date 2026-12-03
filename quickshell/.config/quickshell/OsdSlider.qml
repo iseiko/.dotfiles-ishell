@@ -5,6 +5,7 @@ Item {
   id: root
 
   property string label: ""
+  property int labelWidth: 84
   property real value: 0          // 0 to 1
   property string valueText: ""
   property bool dim: false        // draws the bar grey (used when muted)
@@ -18,10 +19,11 @@ Item {
   Text {
     id: name
     anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-    width: 84
+    width: root.labelWidth
     text: root.label
     color: Theme.text
     font.pixelSize: 14
+    elide: Text.ElideRight
 
     MouseArea {
       anchors.fill: parent

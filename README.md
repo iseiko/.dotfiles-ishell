@@ -158,19 +158,23 @@ See [`hypr/modules/binds.lua`](https://claude.ai/chat/.config/hypr/modules/binds
 
 [ ] Configure lockscreen
 
-[ ] Add persistant night light config
+[X] Add persistant night light config
 
 [X] Add logout option
 
 [X] Separate sound and brightness modules
 
-[ ] Add a sound source option
+[X] Add a sound source option
 
 [ ] Add backlight popup 
 
 [ ] Add notification center
 
 [ ] Fix bluetooth module not coming back to menu
+
+[ ] Add logout to main menu
+
+[X] Fix hibernation and reboot from lockscreen
 
 <h2 align='center'>Credits</h2>
 

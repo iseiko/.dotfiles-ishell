@@ -264,6 +264,20 @@ Item {
       }
     }
 
+    // Keyboard layout: click = the next layout, right click = the list of layouts.
+    // Only shows when you have more than one layout.
+    BarModule {
+      visible: KbLayout.layouts.length > 1
+      icon: Icons.named("keyboard")
+      value: KbLayout.active ? KbLayout.active.label : ""
+      label: KbLayout.active ? "Keyboard layout - " + KbLayout.nameOf(KbLayout.active) : "Keyboard layout"
+      active: Visibilities.kblayout
+      onClicked: button => {
+        if (button === Qt.RightButton) Visibilities.toggle("kblayout")
+        else KbLayout.next()
+      }
+    }
+
     // Wi-Fi: click = open the panel, right click = turn Wi-Fi on or off
     BarModule {
       icon: Wifi.wired && !Wifi.connected ? Icons.ethernet
@@ -322,16 +336,17 @@ Item {
       onScrolled: delta => Brightness.change(delta > 0 ? 5 : -5)
     }
 
-    // Battery: only shows its label on hover
+    // Battery: click = open the battery panel (time left, power profile)
     BarModule {
       visible: root.battery.isPresent
-      clickable: false
       icon: Icons.battery(root.batteryPercent, root.charging)
       iconColor: !root.charging && root.batteryPercent <= 20 ? Theme.danger
                : root.charging ? Theme.success : Theme.accent
       value: root.batteryPercent + "%"
       valueColor: !root.charging && root.batteryPercent <= 20 ? Theme.danger : Theme.text
       label: root.batteryLabel
+      active: Visibilities.battery
+      onClicked: Visibilities.toggle("battery")
     }
 
     // Logout menu button

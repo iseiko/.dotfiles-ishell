@@ -51,6 +51,16 @@ Item {
           "label": "Bluetooth",
           "icon": "bluetooth",
           "open": "bluetooth"
+        },
+        {
+          "label": "Audio",
+          "icon": "volume",
+          "open": "volume"
+        },
+        {
+          "label": "Brightness",
+          "icon": "brightness",
+          "open": "brightness"
         }
       ]
     },
@@ -93,6 +103,11 @@ Item {
           "label": "Hibernate",
           "icon": "hibernate",
           "command": "systemctl hibernate"
+        },
+        {
+          "label": "Logout",
+          "icon": "logout",
+          "command": "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
         },
         {
           "label": "Reboot",

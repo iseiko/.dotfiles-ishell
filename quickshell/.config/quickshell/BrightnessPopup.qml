@@ -17,6 +17,18 @@ Item {
     { name: "Candle",  kelvin: 2500 }
   ]
 
+  // Opened from the menu, Esc goes back to it
+  Keys.onEscapePressed: Visibilities.back()
+
+  Connections {
+    target: Visibilities
+    function onBrightnessChanged() {
+      if (!Visibilities.brightness) return
+      // fromMenu is set a moment after the panel opens, so look at it a moment later
+      Qt.callLater(() => { if (Visibilities.fromMenu) root.forceActiveFocus() })
+    }
+  }
+
   // While the mouse is over the panel it stays open
   HoverHandler { id: hover }
   Binding { target: Osd; property: "hoveredBrightness"; value: hover.hovered }

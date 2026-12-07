@@ -26,7 +26,7 @@ Singleton {
     id: hideTimer
     interval: 2200
     onTriggered: {
-      if (root.hovered) return
+      if (root.hovered || Visibilities.fromMenu) return   // from the menu they stay until Esc
       Visibilities.volume = false
       Visibilities.brightness = false
     }
@@ -41,7 +41,8 @@ Singleton {
 
   function show(kind) {
     if (Visibilities.power || Visibilities.wifi || Visibilities.bluetooth
-        || Visibilities.keybinds || Visibilities.traymenu) return
+        || Visibilities.keybinds || Visibilities.traymenu || Visibilities.battery
+        || Visibilities.kblayout) return
 
     // If the other one is showing, change into this one (the new one is turned on first)
     const other = kind === "volume" ? "brightness" : "volume"

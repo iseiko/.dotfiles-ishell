@@ -55,6 +55,11 @@ Scope {
     target: "clipboard"
     function toggle(): void { Visibilities.toggle("clipboard") }
   }
+  // The battery panel: `qs ipc call battery toggle`
+  IpcHandler {
+    target: "battery"
+    function toggle(): void { Visibilities.toggle("battery") }
+  }
   // The calendar: `qs ipc call calendar toggle`
   IpcHandler {
     target: "calendar"
@@ -166,6 +171,8 @@ Scope {
         MorphPage { panel: mainPanel; name: "volume"; corner: true; VolumePopup { anchors.fill: parent } }
         MorphPage { panel: mainPanel; name: "brightness"; corner: true; BrightnessPopup { anchors.fill: parent } }
         MorphPage { panel: mainPanel; name: "power"; corner: true; PowerPopup { anchors.fill: parent } }
+        MorphPage { panel: mainPanel; name: "battery"; corner: true; BatteryPopup { anchors.fill: parent } }
+        MorphPage { panel: mainPanel; name: "kblayout"; corner: true; KbLayoutPopup { anchors.fill: parent } }
         MorphPage { panel: mainPanel; name: "traymenu"; corner: true; TrayMenuPopup { anchors.fill: parent } }
 
         // Drawers from the bar, in the middle

@@ -19,6 +19,8 @@ Singleton {
   property bool screenshot: false
   property bool calendar: false
   property bool traymenu: false
+  property bool battery: false
+  property bool kblayout: false
 
   // The volume panel and the brightness panel. They pop out and hide by themselves (see Osd.qml),
   // so they are NOT part of `any`: they never take the whole screen's input.
@@ -27,13 +29,13 @@ Singleton {
 
   readonly property var names: [
     "launcher", "power", "picker", "music", "wifi", "bluetooth",
-    "menu", "keybinds", "clipboard", "screenshot", "calendar", "traymenu", "volume", "brightness"
+    "menu", "keybinds", "clipboard", "screenshot", "calendar", "traymenu", "battery", "kblayout", "volume", "brightness"
   ]
 
   // All the popups are pages of ONE panel (see MorphPopout.qml). This is the page that is open
   // ("" = closed). The new popup is always turned on before the old one is turned off, so the
   // panel never goes through "closed" on its way from one page to another.
-  readonly property string page: wifi ? "wifi" : bluetooth ? "bluetooth"
+  readonly property string page: wifi ? "wifi" : bluetooth ? "bluetooth" : battery ? "battery" : kblayout ? "kblayout"
                                : volume ? "volume" : brightness ? "brightness" : power ? "power" : traymenu ? "traymenu"
                                : launcher ? "launcher" : menu ? "menu" : clipboard ? "clipboard"
                                : keybinds ? "keybinds" : screenshot ? "screenshot"
@@ -44,9 +46,14 @@ Singleton {
   // Same for the options of a background app: they open above its icon
   property real trayAnchorX: 0
 
-  readonly property bool any: launcher || power || picker || music || wifi || bluetooth || menu || keybinds || clipboard || screenshot || calendar || traymenu
+  readonly property bool any: launcher || power || picker || music || wifi || bluetooth || menu || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout
   // These popups have text input or key navigation
-  readonly property bool wantsKeyboard: launcher || power || picker || wifi || menu || keybinds || clipboard || screenshot || calendar || traymenu
+  // Esc only works in a panel that has the keyboard. Volume and brightness pop out by themselves
+  // (a volume key), and must not take the keyboard from your apps then, so they only get it
+  // when you opened them from the menu.
+  readonly property bool wantsKeyboard: launcher || power || picker || wifi || bluetooth || menu
+                                        || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout
+                                        || (fromMenu && (volume || brightness))
 
   function closeAll() {
     launcher = false
@@ -61,6 +68,8 @@ Singleton {
     screenshot = false
     calendar = false
     traymenu = false
+    battery = false
+    kblayout = false
     fromMenu = false
     volume = false
     brightness = false

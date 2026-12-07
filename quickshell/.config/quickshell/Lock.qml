@@ -589,7 +589,7 @@ Scope {
                 cmd: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"]
               },
               { label: "Hibernate", icon: Icons.hibernate, danger: false, cmd: ["systemctl", "hibernate"] },
-              { label: "Reboot",    icon: Icons.reboot,    danger: true,  cmd: ["systemctl", "reboot"] },
+              { label: "Reboot",    icon: Icons.reboot,    danger: true,  cmd: ["systemctl", "soft-reboot"] },
               { label: "Shutdown",  icon: Icons.power,     danger: true,  cmd: ["systemctl", "poweroff"] }
             ]
 

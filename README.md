@@ -33,7 +33,7 @@
 │   ├── Bar.qml                 # status bar
 │   ├── BarModule.qml           # holds the modules located on the main bar
 │   ├── BluetoothPopup.qml      # manages the bluetooth module on the shell
-│   ├── BluetoothRow.qml        # 
+│   ├── BluetoothRow.qml        #
 │   ├── Brightness.qml          #
 │   ├── colors.json             # generated colors (matugen output)
 │   ├── Drawers.qml             #
@@ -47,8 +47,8 @@
 │   ├── OsdPopup.qml            #
 │   ├── OsdSlider.qml           #
 │   ├── pam/password.conf       # PAM config used by the lock screen
-│   ├── Popout.qml              # 
-│   ├── PowerPopout.qml         # 
+│   ├── Popout.qml              #
+│   ├── PowerPopout.qml         #
 │   ├── RoundedImage.qml        #
 │   ├── ScreenFrame.qml         #
 │   ├── shell.qml               # entry point
@@ -59,7 +59,7 @@
 │   ├── Visibilities.qml        #
 │   ├── WallpaperPopout.qml     #
 │   ├── Wifi.qml                #
-│   └── WifiPopout.qml          # 
+│   └── WifiPopout.qml          #
 └── zsh/
     ├── aliases.zsh
     ├── bindings.zsh
@@ -105,7 +105,6 @@ sh ./install.sh
 
 <h3 align='center'>Wallpaper and colors</h3>
 
-
 ```sh
 matugen image /path/to/wallpaper.png
 ```
@@ -130,25 +129,25 @@ See [`hypr/modules/binds.lua`](https://claude.ai/chat/.config/hypr/modules/binds
 <h2 align='center'>Notes</h2>
 
 - `quickshell/temp.qml` is a scratch file; consider removing it.
-    
+
 - The zsh plugins are vendored in `zsh/plugins/`. To keep the repo small and always up to date, you can replace them with git submodules:
-    
-    ```sh
-    git submodule add https://github.com/zdharma-continuum/fast-syntax-highlighting .config/zsh/plugins/fast-syntax-highlighting
-    git submodule add https://github.com/zsh-users/zsh-autosuggestions .config/zsh/plugins/zsh-autosuggestions
-    git submodule add https://github.com/zsh-users/zsh-history-substring-search .config/zsh/plugins/zsh-history-substring-search
-    git submodule add https://github.com/jeffreytse/zsh-vi-mode .config/zsh/plugins/zsh-vi-mode
-    ```
-    
+
+  ```sh
+  git submodule add https://github.com/zdharma-continuum/fast-syntax-highlighting .config/zsh/plugins/fast-syntax-highlighting
+  git submodule add https://github.com/zsh-users/zsh-autosuggestions .config/zsh/plugins/zsh-autosuggestions
+  git submodule add https://github.com/zsh-users/zsh-history-substring-search .config/zsh/plugins/zsh-history-substring-search
+  git submodule add https://github.com/jeffreytse/zsh-vi-mode .config/zsh/plugins/zsh-vi-mode
+  ```
+
 <h2 align='center'>To Do</h2>
 
 [X] Fix wallpaper rounding on wallpaper chooser script
 
-[X] Add calendar on the mains clock 
+[X] Add calendar on the mains clock
 
-[ ] Add power-profiles configuration tlpctl
+[X] Add power-profiles configuration tlpctl
 
-[ ] Add keyboard layout switch icon and configuration
+[X] Add keyboard layout switch icon and configuration
 
 [ ] Reestructure readme
 
@@ -166,15 +165,19 @@ See [`hypr/modules/binds.lua`](https://claude.ai/chat/.config/hypr/modules/binds
 
 [X] Add a sound source option
 
-[ ] Add backlight popup 
+[X] Add backlight popup
 
 [ ] Add notification center
 
-[ ] Fix bluetooth module not coming back to menu
+[X] Fix bluetooth module not coming back to menu
 
-[ ] Add logout to main menu
+[X] Add logout to main menu
 
 [X] Fix hibernation and reboot from lockscreen
+
+[ ] Add suspend to Lockscreen
+
+[ ] Reestructure how the files are organized
 
 <h2 align='center'>Credits</h2>
 
@@ -189,7 +192,6 @@ See [`hypr/modules/binds.lua`](https://claude.ai/chat/.config/hypr/modules/binds
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
- Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
- Everyone is permitted to copy and distribute verbatim copies
- of this license document, but changing it is not allowed.
-
+Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+Everyone is permitted to copy and distribute verbatim copies
+of this license document, but changing it is not allowed.

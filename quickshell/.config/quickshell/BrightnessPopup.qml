@@ -47,6 +47,21 @@ Item {
       onMoved: v => Brightness.setPercent(v * 100)
     }
 
+    // The keyboard backlight, if the keyboard has one
+    Column {
+      width: parent.width
+      visible: KbdLight.available
+      spacing: 8
+
+      Text {
+        text: "KEYBOARD BACKLIGHT"
+        color: Theme.muted
+        font.pixelSize: 11
+        font.bold: true
+      }
+      KbdStages { width: parent.width }
+    }
+
     // The night light: a switch, and an arrow that opens the options below it
     Item {
       width: parent.width
@@ -183,7 +198,7 @@ Item {
     // Nothing to control (a desktop whose monitor doesn't answer to ddcutil, and no hyprsunset)
     Text {
       width: parent.width
-      visible: !Brightness.available && !Night.available
+      visible: !Brightness.available && !Night.available && !KbdLight.available
       text: "No brightness control found"
       color: Theme.muted
       font.pixelSize: 14

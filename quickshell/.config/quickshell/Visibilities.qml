@@ -26,17 +26,18 @@ Singleton {
   // so they are NOT part of `any`: they never take the whole screen's input.
   property bool volume: false
   property bool brightness: false
+  property bool kbdlight: false
 
   readonly property var names: [
     "launcher", "power", "picker", "music", "wifi", "bluetooth",
-    "menu", "keybinds", "clipboard", "screenshot", "calendar", "traymenu", "battery", "kblayout", "volume", "brightness"
+    "menu", "keybinds", "clipboard", "screenshot", "calendar", "traymenu", "battery", "kblayout", "volume", "brightness", "kbdlight"
   ]
 
   // All the popups are pages of ONE panel (see MorphPopout.qml). This is the page that is open
   // ("" = closed). The new popup is always turned on before the old one is turned off, so the
   // panel never goes through "closed" on its way from one page to another.
   readonly property string page: wifi ? "wifi" : bluetooth ? "bluetooth" : battery ? "battery" : kblayout ? "kblayout"
-                               : volume ? "volume" : brightness ? "brightness" : power ? "power" : traymenu ? "traymenu"
+                               : volume ? "volume" : brightness ? "brightness" : kbdlight ? "kbdlight" : power ? "power" : traymenu ? "traymenu"
                                : launcher ? "launcher" : menu ? "menu" : clipboard ? "clipboard"
                                : keybinds ? "keybinds" : screenshot ? "screenshot"
                                : calendar ? "calendar" : music ? "music" : picker ? "picker" : ""
@@ -73,6 +74,7 @@ Singleton {
     fromMenu = false
     volume = false
     brightness = false
+    kbdlight = false
   }
 
   // True while a panel that was opened from the main menu is on screen: Esc then goes back to the

@@ -327,7 +327,7 @@ Item {
 
     // Brightness: click = open the panel, scroll = change. Hidden when there is no backlight.
     BarModule {
-      visible: Brightness.available || Night.available
+      visible: Brightness.available || Night.available || KbdLight.available
       icon: Icons.brightness(Brightness.available ? Brightness.value : 0.7)
       value: Brightness.available ? Math.round(Brightness.value * 100) + "%" : ""
       label: "Brightness"

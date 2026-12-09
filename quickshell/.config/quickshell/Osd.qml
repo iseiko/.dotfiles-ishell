@@ -3,15 +3,16 @@ pragma Singleton
 import Quickshell
 import QtQuick
 
-// Decides when the volume panel and the brightness panel pop out, and when they go away again.
-// `kind` is always "volume" or "brightness".
+// Decides when the volume, brightness and keyboard backlight panels pop out, and when they go
+// away again. `kind` is always "volume", "brightness" or "kbdlight".
 Singleton {
   id: root
 
   // The mouse is over one of the panels, so it stays open
   property bool hoveredVolume: false
   property bool hoveredBrightness: false
-  readonly property bool hovered: hoveredVolume || hoveredBrightness
+  property bool hoveredKbdlight: false
+  readonly property bool hovered: hoveredVolume || hoveredBrightness || hoveredKbdlight
 
   property bool ready: false
 
@@ -29,6 +30,7 @@ Singleton {
       if (root.hovered || Visibilities.fromMenu) return   // from the menu they stay until Esc
       Visibilities.volume = false
       Visibilities.brightness = false
+      Visibilities.kbdlight = false
     }
   }
 
@@ -44,10 +46,11 @@ Singleton {
         || Visibilities.keybinds || Visibilities.traymenu || Visibilities.battery
         || Visibilities.kblayout) return
 
-    // If the other one is showing, change into this one (the new one is turned on first)
-    const other = kind === "volume" ? "brightness" : "volume"
+    // If another one is showing, change into this one (the new one is turned on first)
     Visibilities[kind] = true
-    Visibilities[other] = false
+    for (const other of ["volume", "brightness", "kbdlight"]) {
+      if (other !== kind) Visibilities[other] = false
+    }
     hideTimer.restart()
   }
 

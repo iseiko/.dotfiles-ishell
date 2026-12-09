@@ -92,6 +92,7 @@ Scope {
     function volumeMute(): void { Audio.toggleMute() }
     function brightnessUp(): void { Brightness.change(5) }
     function brightnessDown(): void { Brightness.change(-5) }
+    function kbdlightCycle(): void { KbdLight.cycle() }   // off -> 50% -> 100%
     function nightToggle(): void { Night.toggle() }
   }
 
@@ -170,6 +171,7 @@ Scope {
         MorphPage { panel: mainPanel; name: "bluetooth"; corner: true; BluetoothPopup { anchors.fill: parent } }
         MorphPage { panel: mainPanel; name: "volume"; corner: true; VolumePopup { anchors.fill: parent } }
         MorphPage { panel: mainPanel; name: "brightness"; corner: true; BrightnessPopup { anchors.fill: parent } }
+        MorphPage { panel: mainPanel; name: "kbdlight"; corner: true; KbdLightPopup { anchors.fill: parent } }
         MorphPage { panel: mainPanel; name: "power"; corner: true; PowerPopup { anchors.fill: parent } }
         MorphPage { panel: mainPanel; name: "battery"; corner: true; BatteryPopup { anchors.fill: parent } }
         MorphPage { panel: mainPanel; name: "kblayout"; corner: true; KbLayoutPopup { anchors.fill: parent } }

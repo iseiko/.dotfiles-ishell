@@ -1,5 +1,5 @@
 zsh/.config/zsh/plugins
-quickshell/.config/quickshell/temp.qml
+quickshell/.config/quickshell/STRUCTURING.md
 quickshell/.config/quickshell/colors.json
 kitty/.config/kitty/shell-colors.conf
 hypr/.config/hypr/matugen-colors.lua

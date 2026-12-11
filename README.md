@@ -155,7 +155,7 @@ See [`hypr/modules/binds.lua`](https://claude.ai/chat/.config/hypr/modules/binds
 
 [X] Fix animations
 
-[ ] Configure lockscreen
+[ ] Configure lockscreen animations
 
 [X] Add persistant night light config
 

@@ -179,6 +179,8 @@ See [`hypr/modules/binds.lua`](https://claude.ai/chat/.config/hypr/modules/binds
 
 [ ] Reestructure how the files are organized
 
+[X] Screen frame disappears when screen locks, use naimation to lower the bottom bar when locked and get it back up when unlocked
+
 <h2 align='center'>Credits</h2>
 
 - [Hyprland](https://hypr.land/)

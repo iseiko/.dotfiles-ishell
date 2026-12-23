@@ -8,6 +8,11 @@ Item {
   readonly property real pos: p ? p.position : 0
   readonly property real len: p ? p.length : 0
 
+  // Where the album art and the title go. They are drawn by MusicFlight.qml, which brings them
+  // from the bar, so these only keep their places.
+  readonly property Item artTarget: artBox
+  readonly property Item titleTarget: titleText
+
   implicitWidth: 340
   implicitHeight: content.implicitHeight + 40
 
@@ -31,8 +36,8 @@ Item {
     radius: Theme.popoutRounding
     squareBottom: false
     source: Media.artUrl
-    blurAmount: 2.1
-    opacity: 0.1
+    blurAmount: 1
+    opacity: 0.35
   }
 
   Column {
@@ -40,17 +45,21 @@ Item {
     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
     spacing: 16
 
-    // Album art
+    // Album art (the picture itself flies in from the bar, see MusicFlight.qml)
     Rectangle {
+      id: artBox
       width: parent.width
       height: width
       radius: 20
-      color: Theme.surface
+      // With a picture this is only an empty place for it, so it has no color (otherwise a gray
+      // box is seen while the picture is still flying in)
+      color: Media.artUrl === "" ? Theme.surface : "transparent"
 
       RoundedImage {
         anchors.fill: parent
         radius: 20
         source: Media.artUrl
+        opacity: 0
       }
 
       Text {
@@ -67,17 +76,21 @@ Item {
       width: parent.width
       spacing: 2
 
+      // The title itself flies in from the bar, this only keeps its place
       Text {
+        id: titleText
         width: parent.width
         text: Media.title
         color: Theme.text
         font.pixelSize: 20
         font.bold: true
         elide: Text.ElideRight
+        opacity: 0
       }
       Text {
         width: parent.width
         visible: text !== ""
+        opacity: Math.max(0, (Media.flight - 0.55) / 0.45)   // appears as the title arrives
         text: Media.artist
         color: Theme.subtext
         font.pixelSize: 15

@@ -9,6 +9,14 @@ import QtQuick
 Item {
   id: root
 
+  // The lockscreen shows this same bar and lowers it. It turns the clock off, because there the
+  // clock is a big one that leaves the bar by itself.
+  property bool showClock: true
+
+  // The album art and the text of the music icon: the music popup makes them fly up (MusicFlight.qml)
+  readonly property Item musicArtItem: chipArt
+  readonly property Item musicTitleItem: chipTitle
+
   readonly property var battery: UPower.displayDevice
 
   readonly property var btAdapter: Bluetooth.defaultAdapter
@@ -62,7 +70,7 @@ Item {
 
     Rectangle {
       width: 32; height: 28; radius: 8
-      color: appMouse.containsMouse || Visibilities.launcher ? Theme.overlay : Theme.surface
+      color: appMouse.containsMouse || Visibilities.launcher ? Theme.tint(0.32) : "transparent"
 
       Text {
         anchors.centerIn: parent
@@ -95,7 +103,7 @@ Item {
                                       && Hyprland.focusedWorkspace.id === wsId
 
           width: 28; height: 28; radius: 8
-          color: active ? Theme.accent : wsMouse.containsMouse ? Theme.overlay : Theme.surface
+          color: active ? Theme.accent : wsMouse.containsMouse ? Theme.tint(0.32) : "transparent"
 
           Text {
             anchors.centerIn: parent
@@ -123,7 +131,7 @@ Item {
       visible: Media.player !== null
       height: 28; radius: 8
       width: chipRow.implicitWidth + 16
-      color: musicMouse.containsMouse || Visibilities.music ? Theme.overlay : Theme.surface
+      color: musicMouse.containsMouse || Visibilities.music ? Theme.tint(0.32) : "transparent"
 
       Row {
         id: chipRow
@@ -132,8 +140,10 @@ Item {
 
         // Album art thumbnail (falls back to a note icon)
         Item {
+          id: chipArt
           anchors.verticalCenter: parent.verticalCenter
           width: 20; height: 20
+          opacity: Media.flight > 0 ? 0 : 1   // out of the bar while it flies to the popup
 
           RoundedImage {
             anchors.fill: parent
@@ -176,9 +186,16 @@ Item {
         }
 
         Text {
+          id: chipTitle
           anchors.verticalCenter: parent.verticalCenter
+          opacity: Media.flight > 0 ? 0 : 1
           width: Math.min(implicitWidth, 220)
-          text: Media.artist !== "" ? Media.title + " - " + Media.artist : Media.title
+          // The title in bold and the artist after it
+          textFormat: Text.StyledText
+          text: {
+            const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            return "<b>" + esc(Media.title) + "</b>" + (Media.artist !== "" ? " - " + esc(Media.artist) : "")
+          }
           color: Theme.text
           font.pixelSize: 14
           elide: Text.ElideRight
@@ -200,11 +217,12 @@ Item {
 
   // CENTER: time and date, click = open the calendar
   Rectangle {
+    visible: root.showClock
     anchors.centerIn: parent
     height: 28
     radius: 8
     width: clockRow.implicitWidth + 24
-    color: clockMouse.containsMouse || Visibilities.calendar ? Theme.overlay : "transparent"
+    color: clockMouse.containsMouse || Visibilities.calendar ? Theme.tint(0.24) : "transparent"
 
     Row {
       id: clockRow
@@ -352,7 +370,7 @@ Item {
     // Logout menu button
     Rectangle {
       width: 28; height: 28; radius: 8
-      color: pwrMouse.containsMouse || Visibilities.power ? Theme.overlay : Theme.surface
+      color: Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, pwrMouse.containsMouse || Visibilities.power ? 0.30 : 0)
 
       Text {
         anchors.centerIn: parent

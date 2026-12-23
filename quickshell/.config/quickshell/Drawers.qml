@@ -60,6 +60,14 @@ Scope {
     target: "battery"
     function toggle(): void { Visibilities.toggle("battery") }
   }
+  // The notification center: `qs ipc call notifications toggle` (bind it to SUPER+SHIFT+N)
+  IpcHandler {
+    target: "notifications"
+    function toggle(): void { Visibilities.toggle("notifications") }
+    function dnd(): void { NotifStore.dnd = !NotifStore.dnd }   // turns do not disturb on or off
+    function clear(): void { NotifStore.clearAll() }
+  }
+
   // The calendar: `qs ipc call calendar toggle`
   IpcHandler {
     target: "calendar"
@@ -120,7 +128,8 @@ Scope {
       Region { x: win.width - Theme.border; y: 0; width: Theme.border; height: win.height },
       Region { x: 0; y: win.height - Theme.barHeight; width: win.width; height: Theme.barHeight },
       Region { item: mainPanel },
-      Region { item: notifPopout }
+      Region { item: notifPopout },
+      Region { item: centerPopout }
     ]
   }
 
@@ -203,7 +212,7 @@ Scope {
         MorphPage {
           panel: mainPanel; name: "music"
           anchorX: Visibilities.musicAnchorX
-          MusicPopup { anchors.fill: parent }
+          MusicPopup { id: musicContent; anchors.fill: parent }
         }
       }
 
@@ -211,7 +220,7 @@ Scope {
       TopPopout {
         id: notifPopout
         attachY: Theme.border
-        shown: notifs.count > 0
+        shown: notifs.count > 0 && !Visibilities.notifications   // the center shows them all
         fullWidth: notifs.implicitWidth
         fullHeight: Math.min(notifs.implicitHeight, scene.barTop - Theme.border - 40)
         x: scene.width - Theme.border - width
@@ -219,11 +228,55 @@ Scope {
         NotificationsPopup { id: notifs; anchors.fill: parent }
       }
 
+      // The notification center: same corner, stays open until you click outside or press Esc
+      TopPopout {
+        id: centerPopout
+        attachY: Theme.border
+        shown: Visibilities.notifications
+        fullWidth: center.implicitWidth
+        fullHeight: Math.min(center.implicitHeight, scene.barTop - Theme.border - 40)
+        x: scene.width - Theme.border - width
+
+        NotificationCenter { id: center; anchors.fill: parent }
+      }
+
+      // Move the mouse into the top-right corner of the frame (and rest there a moment) to open it.
+      // Only the frame is used (the thin top and right edges, close to the corner), so no window
+      // loses its top-right corner.
+      Item {
+        id: hotspot
+        readonly property bool hot: hoverTop.hovered || hoverRight.hovered
+
+        Item { x: scene.width - 120; y: 0; width: 120; height: Theme.border; HoverHandler { id: hoverTop } }
+        Item { x: scene.width - Theme.border; y: 0; width: Theme.border; height: 120; HoverHandler { id: hoverRight } }
+
+        onHotChanged: {
+          if (hot && !Visibilities.any) hoverTimer.restart()
+          else hoverTimer.stop()
+        }
+        Timer {
+          id: hoverTimer
+          interval: 350
+          onTriggered: if (!Visibilities.any) Visibilities.open("notifications")
+        }
+      }
+
       // ---- The bar, on top of everything ----
       Bar {
         id: bar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: Theme.barHeight
+      }
+
+      // The album art and the title fly between the music icon and the music popup
+      MusicFlight {
+        anchors.fill: parent
+        active: Visibilities.music
+        panel: mainPanel
+        chipArt: bar.musicArtItem
+        chipTitle: bar.musicTitleItem
+        targetArt: musicContent.artTarget
+        targetTitle: musicContent.titleTarget
       }
     }
   }

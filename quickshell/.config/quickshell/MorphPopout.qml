@@ -97,18 +97,36 @@ Item {
   x: barX + (cornerX - barX) * rightness
   visible: shown || progress > 0
 
-  Behavior on progress {
-    NumberAnimation {
-      id: anim
-      duration: 380
-      easing.type: Easing.OutQuart
-    }
+  // Opening: a strong start and a long soft landing (ease out quint). Closing: it gathers speed
+  // (ease in quint). The music popup's picture and title use the same curves and times, so that
+  // everything moves as ONE thing.
+  NumberAnimation {
+    id: openAnim
+    target: root
+    property: "progress"
+    to: 1
+    duration: Theme.openTime
+    easing.type: Easing.BezierSpline
+    easing.bezierCurve: [0.23, 1.0, 0.32, 1.0, 1.0, 1.0]
+  }
+  NumberAnimation {
+    id: closeAnim
+    target: root
+    property: "progress"
+    to: 0
+    duration: Theme.closeTime
+    easing.type: Easing.BezierSpline
+    easing.bezierCurve: [0.755, 0.05, 0.855, 0.06, 1.0, 1.0]
   }
 
   onShownChanged: {
-    anim.duration = shown ? 380 : 240
-    anim.easing.type = shown ? Easing.OutQuart : Easing.InCubic
-    progress = shown ? 1 : 0
+    if (shown) {
+      closeAnim.stop()
+      openAnim.start()
+    } else {
+      openAnim.stop()
+      closeAnim.start()
+    }
   }
 
   // The body. It is taller than the panel so its square bottom corners hide inside the bar.
@@ -205,9 +223,13 @@ Item {
     clip: true
     opacity: Math.max(0, (root.progress - 0.25) / 0.75)
 
+    // The content grows a little while the panel opens (from 94% to its size), from the bottom,
+    // like a zoom
     Item {
       id: body
       anchors.fill: parent
+      transformOrigin: Item.Bottom
+      scale: 0.94 + 0.06 * Math.min(1, root.progress)
     }
   }
 }

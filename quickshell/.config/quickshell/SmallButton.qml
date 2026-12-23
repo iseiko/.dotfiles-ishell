@@ -13,14 +13,14 @@ Rectangle {
   radius: 8
   opacity: enabled ? 1 : 0.5
   color: area.containsMouse && enabled
-         ? (accent ? Qt.lighter(Theme.accent, 1.15) : Theme.overlay)
-         : (accent ? Theme.accent : Theme.surface)
+         ? (accent ? Qt.lighter(Theme.accent, 1.15) : Theme.tint(0.32))
+         : (accent ? Theme.accent : Theme.tint(0.16))
 
   Text {
     id: label
     anchors.centerIn: parent
     text: root.text
-    color: root.accent ? Theme.base : Theme.text
+    color: root.accent ? Theme.base : Theme.accent
     font.pixelSize: 12
   }
 

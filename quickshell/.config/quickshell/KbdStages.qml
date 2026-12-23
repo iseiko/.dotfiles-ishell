@@ -23,7 +23,7 @@ Item {
         width: (row.width - row.spacing * (KbdLight.stages.length - 1)) / KbdLight.stages.length
         height: row.height
         radius: 10
-        color: current ? Theme.accent : chipMouse.containsMouse ? Theme.overlay : Theme.surface
+        color: current ? Theme.accent : chipMouse.containsMouse ? Theme.tint(0.32) : Theme.tint(0.16)
         Behavior on color { ColorAnimation { duration: 120 } }
 
         Text {

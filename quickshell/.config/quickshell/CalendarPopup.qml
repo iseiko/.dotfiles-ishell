@@ -108,7 +108,7 @@ Item {
 
         Rectangle {
           width: 32; height: 32; radius: 8
-          color: prevMouse.containsMouse ? Theme.overlay : Theme.surface
+          color: prevMouse.containsMouse ? Theme.tint(0.32) : Theme.tint(0.16)
           Text {
             anchors.centerIn: parent
             text: Icons.chevronLeft
@@ -126,7 +126,7 @@ Item {
 
         Rectangle {
           width: 32; height: 32; radius: 8
-          color: nextMouse.containsMouse ? Theme.overlay : Theme.surface
+          color: nextMouse.containsMouse ? Theme.tint(0.32) : Theme.tint(0.16)
           Text {
             anchors.centerIn: parent
             text: Icons.chevronRight

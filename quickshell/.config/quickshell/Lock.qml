@@ -199,7 +199,7 @@ Scope {
         // The lockscreen cannot be see-through: while the session is locked the compositor hides
         // every other window and shows only this surface, so a transparent area would show nothing
         // of your desktop. Instead it STARTS looking like your desktop: the wallpaper, sharp, with
-        // the shell's frame and bar on top (below). Then the frame fades away and the wallpaper blurs.
+        // the shell's frame and bar on top (below). Then the bar goes down and the wallpaper blurs.
         // This plain color is only seen if the wallpaper has not loaded yet.
         Rectangle {
           anchors.fill: parent
@@ -225,12 +225,25 @@ Scope {
           blur: content.p * 0.8       // 0 to 1, raise the 0.8 for more blur
         }
 
-        // The frame and the bar of the shell, so the first frame looks like the desktop.
-        // It fades away quickly while the clock leaves the bar.
+        // The frame of the shell stays over the lockscreen. While the screen locks, its bottom side
+        // gets thinner as the bar goes down, and it is back to normal when the screen unlocks.
+        // (It has to be drawn here: while locked, the compositor shows nothing but this surface.)
         ScreenFrame {
           anchors.fill: parent
-          opacity: 1 - Math.min(1, content.p * 2.5)
+          bottomSize: content.lerp(Theme.barHeight, Theme.border, content.p)
         }
+
+        // The real bar of the shell (the same Bar.qml), going down and out of the screen as p grows.
+        // It is only there to be seen: it takes no clicks, and the clock is the one that flies.
+        Bar {
+          showClock: false
+          enabled: false
+          x: 0
+          width: parent.width
+          height: Theme.barHeight
+          y: parent.height - Theme.barHeight + content.p * Theme.barHeight
+        }
+
         // A dark layer so the text is readable on bright wallpapers: darker at the top and, most of
         // all, at the bottom (where the buttons are)
         Rectangle {
@@ -290,7 +303,7 @@ Scope {
             id: passBox
             anchors.horizontalCenter: parent.horizontalCenter
             width: 320; height: 52; radius: 26
-            color: content.alpha(Theme.surface, 0.62)
+            color: Theme.surface
             border.width: 2
             border.color: root.status !== "" ? Theme.danger : content.alpha(Theme.accent, 0.9)
             Behavior on border.color { ColorAnimation { duration: 160 } }
@@ -406,9 +419,9 @@ Scope {
           anchors.top: stack.bottom
           anchors.topMargin: 36
           width: 440; height: 104; radius: 26
-          color: content.alpha(Theme.surface, 0.62)
+          color: Theme.surface
           border.width: 1
-          border.color: Qt.rgba(1, 1, 1, 0.09)
+          border.color: Theme.overlay
 
           opacity: content.late
           transform: Translate { y: (1 - content.late) * 18 }
@@ -500,7 +513,7 @@ Scope {
                 width: 38; height: 38; radius: 19
                 anchors.verticalCenter: parent.verticalCenter
                 opacity: Media.player && Media.player.canGoPrevious ? 1 : 0.35
-                color: prevMouse.containsMouse ? content.alpha(Theme.overlay, 0.9) : "transparent"
+                color: prevMouse.containsMouse ? Theme.overlay : "transparent"
                 scale: prevMouse.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: 100 } }
                 Text { anchors.centerIn: parent; text: Icons.prev; color: Theme.text; font.pixelSize: 21 }
@@ -540,7 +553,7 @@ Scope {
                 width: 38; height: 38; radius: 19
                 anchors.verticalCenter: parent.verticalCenter
                 opacity: Media.player && Media.player.canGoNext ? 1 : 0.35
-                color: nextMouse.containsMouse ? content.alpha(Theme.overlay, 0.9) : "transparent"
+                color: nextMouse.containsMouse ? Theme.overlay : "transparent"
                 scale: nextMouse.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: 100 } }
                 Text { anchors.centerIn: parent; text: Icons.next; color: Theme.text; font.pixelSize: 21 }
@@ -589,7 +602,7 @@ Scope {
                 cmd: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"]
               },
               { label: "Hibernate", icon: Icons.hibernate, danger: false, cmd: ["systemctl", "hibernate"] },
-              { label: "Reboot",    icon: Icons.reboot,    danger: true,  cmd: ["systemctl", "soft-reboot"] },
+              { label: "Reboot",    icon: Icons.reboot,    danger: true,  cmd: ["systemctl", "reboot"] },
               { label: "Shutdown",  icon: Icons.power,     danger: true,  cmd: ["systemctl", "poweroff"] }
             ]
 
@@ -639,10 +652,9 @@ Scope {
                   width: 62; height: 62; radius: 31
 
                   color: btn.armed ? Theme.danger
-                       : btnMouse.containsMouse ? content.alpha(Theme.overlay, 0.92)
-                       : content.alpha(Theme.surface, 0.62)
-                  border.width: 1
-                  border.color: btn.armed ? Theme.danger : Qt.rgba(1, 1, 1, btnMouse.containsMouse ? 0.18 : 0.09)
+                       : btnMouse.containsMouse ? Theme.tint(0.32)
+                       : Theme.tint(0.18)
+                  border.width: 0
                   scale: btnMouse.pressed ? 0.93 : btn.armed ? 1.1 : btnMouse.containsMouse ? 1.06 : 1
 
                   Behavior on color { ColorAnimation { duration: 150 } }

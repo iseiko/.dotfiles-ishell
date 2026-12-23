@@ -78,6 +78,10 @@ Scope {
     function toggle(): void { Visibilities.toggle("menu") }
   }
   IpcHandler {
+    target: "settings"
+    function toggle(): void { Visibilities.toggle("settings") }
+  }
+  IpcHandler {
     target: "keybinds"
     function toggle(): void { Visibilities.toggle("keybinds") }
   }
@@ -213,6 +217,15 @@ Scope {
           panel: mainPanel; name: "music"
           anchorX: Visibilities.musicAnchorX
           MusicPopup { id: musicContent; anchors.fill: parent }
+        }
+        MorphPage {
+          panel: mainPanel
+          name: "settings"
+          SettingsPanel {
+            anchors.fill: parent
+            implicitWidth: Math.min(1040, scene.width - scene.inset * 2)
+            implicitHeight: 780
+          }
         }
       }
 

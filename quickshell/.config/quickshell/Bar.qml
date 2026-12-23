@@ -16,6 +16,7 @@ Item {
   // The album art and the text of the music icon: the music popup makes them fly up (MusicFlight.qml)
   readonly property Item musicArtItem: chipArt
   readonly property Item musicTitleItem: chipTitle
+  readonly property Item musicWaveItem: musicChip
 
   readonly property var battery: UPower.displayDevice
 
@@ -131,6 +132,7 @@ Item {
       visible: Media.player !== null
       height: 28; radius: 8
       width: chipRow.implicitWidth + 16
+      opacity: 1 - Media.flight
       color: musicMouse.containsMouse || Visibilities.music ? Theme.tint(0.32) : "transparent"
 
       Row {
@@ -143,7 +145,6 @@ Item {
           id: chipArt
           anchors.verticalCenter: parent.verticalCenter
           width: 20; height: 20
-          opacity: Media.flight > 0 ? 0 : 1   // out of the bar while it flies to the popup
 
           RoundedImage {
             anchors.fill: parent
@@ -162,6 +163,7 @@ Item {
 
         // Little equalizer, moves while playing
         Row {
+          id: chipWave
           anchors.verticalCenter: parent.verticalCenter
           spacing: 2
           height: 14
@@ -188,7 +190,6 @@ Item {
         Text {
           id: chipTitle
           anchors.verticalCenter: parent.verticalCenter
-          opacity: Media.flight > 0 ? 0 : 1
           width: Math.min(implicitWidth, 220)
           // The title in bold and the artist after it
           textFormat: Text.StyledText

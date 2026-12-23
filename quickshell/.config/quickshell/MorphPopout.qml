@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 
 // The one panel that every popup (except notifications) is a page of (see MorphPage.qml).
@@ -222,6 +223,25 @@ Item {
     anchors.fill: parent
     clip: true
     opacity: Math.max(0, (root.progress - 0.25) / 0.75)
+    layer.enabled: true
+    layer.effect: MultiEffect {
+      maskSource: pageMask
+      maskEnabled: true
+      maskThresholdMin: 0.5
+      maskSpreadAtMin: 1
+      autoPaddingEnabled: false
+    }
+
+    Rectangle {
+      id: pageMask
+      anchors.fill: parent
+      topLeftRadius: Theme.popoutRounding
+      topRightRadius: Theme.popoutRounding * (1 - root.rightness)
+      bottomLeftRadius: 0
+      bottomRightRadius: 0
+      visible: false
+      layer.enabled: true
+    }
 
     // The content grows a little while the panel opens (from 94% to its size), from the bottom,
     // like a zoom

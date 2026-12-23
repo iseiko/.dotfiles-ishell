@@ -24,6 +24,11 @@ Item {
       "open": "clipboard"
     },
     {
+      "label": "Notifications",
+      "icon": "bell",
+      "open": "notifications"
+    },
+    {
       "label": "Calendar",
       "icon": "calendar",
       "open": "calendar"

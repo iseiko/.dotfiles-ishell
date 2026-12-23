@@ -6,9 +6,9 @@ import Quickshell
 Singleton {
   readonly property string apps:      String.fromCodePoint(0xF003B)
   readonly property string power:     String.fromCodePoint(0xF0425)
+  readonly property string logout:    String.fromCodePoint(0xF0343)
   readonly property string lock:      String.fromCodePoint(0xF033E)
   readonly property string suspend:   String.fromCodePoint(0xF0904)
-  readonly property string logout:    String.fromCodePoint(0xF0343)
   readonly property string hibernate: String.fromCodePoint(0xF02CA)
   readonly property string reboot:    String.fromCodePoint(0xF0709)
   readonly property string play:      String.fromCodePoint(0xF040A)
@@ -33,8 +33,9 @@ Singleton {
     const codes = {
       apps: 0xF003B, clipboard: 0xF0192, calendar: 0xF00ED, wallpaper: 0xF02E9, keyboard: 0xF030C, settings: 0xF0493,
       install: 0xF01DA, update: 0xF0450, power: 0xF0425, lock: 0xF033E,
-      suspend: 0xF0904, hibernate: 0xF02CA, logout: 0xF0343, reboot: 0xF0709,
-      wifi: 0xF0928, bluetooth: 0xF00AF, music: 0xF075A, brightness: 0xF00E0, volume: 0xF057E
+      suspend: 0xF0904, hibernate: 0xF02CA, reboot: 0xF0709,
+      wifi: 0xF0928, bluetooth: 0xF00AF, music: 0xF075A,
+      logout: 0xF0343, volume: 0xF057E, brightness: 0xF00E0, moon: 0xF0594, bell: 0xF009A
     }
     return codes[name] ? String.fromCodePoint(codes[name]) : "\u2022"
   }

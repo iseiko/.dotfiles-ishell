@@ -8,7 +8,7 @@ import Qt5Compat.GraphicalEffects
 Item {
   id: root
 
-  // Path to the wallpapers directorie
+  // Path to the wallpapers directory
   readonly property string wallDir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
 
   // Used by both the mouse and the Enter key
@@ -51,9 +51,19 @@ Item {
     anchors.fill: parent
     anchors.margins: 14
     orientation: ListView.Horizontal
-    spacing: 12
+    spacing: 14
     clip: true
     currentIndex: 0
+
+    // Mask the entire ListView so scrolling items clip cleanly to rounded corners
+    layer.enabled: true
+    layer.effect: OpacityMask {
+      maskSource: Rectangle {
+        width: list.width
+        height: list.height
+        radius: 16
+      }
+    }
 
     // Keep the selected wallpaper on screen while moving with the keys
     onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
@@ -76,8 +86,7 @@ Item {
 
       width: 240
       height: ListView.view.height
-      radius: 15
-      clip: true
+      radius: 16
       color: Theme.surface
 
       Image {
@@ -93,7 +102,7 @@ Item {
       Rectangle {
         id: circleMask
         anchors.fill: parent
-        radius: 15
+        radius: 16
         visible: false
         antialiasing: true
       }
@@ -123,3 +132,4 @@ Item {
     }
   }
 }
+

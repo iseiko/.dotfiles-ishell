@@ -21,6 +21,7 @@ Singleton {
   property bool traymenu: false
   property bool battery: false
   property bool kblayout: false
+  property bool notifications: false   // the notification center (top-right)
 
   // The volume panel and the brightness panel. They pop out and hide by themselves (see Osd.qml),
   // so they are NOT part of `any`: they never take the whole screen's input.
@@ -30,7 +31,7 @@ Singleton {
 
   readonly property var names: [
     "launcher", "power", "picker", "music", "wifi", "bluetooth",
-    "menu", "keybinds", "clipboard", "screenshot", "calendar", "traymenu", "battery", "kblayout", "volume", "brightness", "kbdlight"
+    "menu", "keybinds", "clipboard", "screenshot", "calendar", "traymenu", "battery", "kblayout", "volume", "brightness", "kbdlight", "notifications"
   ]
 
   // All the popups are pages of ONE panel (see MorphPopout.qml). This is the page that is open
@@ -47,13 +48,13 @@ Singleton {
   // Same for the options of a background app: they open above its icon
   property real trayAnchorX: 0
 
-  readonly property bool any: launcher || power || picker || music || wifi || bluetooth || menu || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout
+  readonly property bool any: launcher || power || picker || music || wifi || bluetooth || menu || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout || notifications
   // These popups have text input or key navigation
   // Esc only works in a panel that has the keyboard. Volume and brightness pop out by themselves
   // (a volume key), and must not take the keyboard from your apps then, so they only get it
   // when you opened them from the menu.
   readonly property bool wantsKeyboard: launcher || power || picker || wifi || bluetooth || menu
-                                        || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout
+                                        || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout || notifications
                                         || (fromMenu && (volume || brightness))
 
   function closeAll() {
@@ -71,6 +72,7 @@ Singleton {
     traymenu = false
     battery = false
     kblayout = false
+    notifications = false
     fromMenu = false
     volume = false
     brightness = false

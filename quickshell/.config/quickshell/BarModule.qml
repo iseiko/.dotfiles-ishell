@@ -19,7 +19,7 @@ Rectangle {
   height: 28
   radius: 8
   width: row.implicitWidth + 16
-  color: area.containsMouse && clickable || active ? Theme.overlay : Theme.surface
+  color: area.containsMouse && clickable || active ? Theme.tint(0.32) : "transparent"
 
   Row {
     id: row
@@ -72,7 +72,7 @@ Rectangle {
     width: tipText.implicitWidth + 20
     height: tipText.implicitHeight + 12
     radius: 8
-    color: Theme.base
+    color: Theme.surface
     border.width: 1
     border.color: Theme.overlay
 

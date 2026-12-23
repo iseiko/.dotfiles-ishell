@@ -20,6 +20,10 @@ Singleton {
   readonly property string artist: player && player.trackArtist ? player.trackArtist : ""
   readonly property string artUrl: player && player.trackArtUrl ? player.trackArtUrl : ""
 
+  // While the album art and the title fly between the bar and the popup (MusicFlight.qml): 0 = they
+  // are in the bar, anything more = they are out, and the bar hides its own
+  property real flight: 0
+
   // Close the music popup when the last player goes away
   onPlayerChanged: if (!player) Visibilities.music = false
 }

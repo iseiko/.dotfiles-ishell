@@ -6,6 +6,10 @@ import QtQuick.Effects
 Item {
   id: root
 
+  // How thick the bottom side is. Normally the height of the bar. The lockscreen makes it thinner
+  // while the bar goes down, and back to normal when it comes back up.
+  property real bottomSize: Theme.barHeight
+
   Rectangle {
     anchors.fill: parent
     color: Theme.base
@@ -31,7 +35,7 @@ Item {
       x: Theme.border
       y: Theme.border
       width: parent.width - Theme.border * 2
-      height: parent.height - Theme.border - Theme.barHeight
+      height: parent.height - Theme.border - root.bottomSize
       radius: Theme.rounding
     }
   }

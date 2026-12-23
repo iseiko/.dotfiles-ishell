@@ -22,6 +22,7 @@ Singleton {
   property bool battery: false
   property bool kblayout: false
   property bool notifications: false   // the notification center (top-right)
+  property bool settings: false
 
   // The volume panel and the brightness panel. They pop out and hide by themselves (see Osd.qml),
   // so they are NOT part of `any`: they never take the whole screen's input.
@@ -31,7 +32,8 @@ Singleton {
 
   readonly property var names: [
     "launcher", "power", "picker", "music", "wifi", "bluetooth",
-    "menu", "keybinds", "clipboard", "screenshot", "calendar", "traymenu", "battery", "kblayout", "volume", "brightness", "kbdlight", "notifications"
+    "menu", "keybinds", "clipboard", "screenshot", "calendar", "traymenu", "battery", "kblayout",
+    "volume", "brightness", "kbdlight", "notifications", "settings"
   ]
 
   // All the popups are pages of ONE panel (see MorphPopout.qml). This is the page that is open
@@ -41,20 +43,20 @@ Singleton {
                                : volume ? "volume" : brightness ? "brightness" : kbdlight ? "kbdlight" : power ? "power" : traymenu ? "traymenu"
                                : launcher ? "launcher" : menu ? "menu" : clipboard ? "clipboard"
                                : keybinds ? "keybinds" : screenshot ? "screenshot"
-                               : calendar ? "calendar" : music ? "music" : picker ? "picker" : ""
+                               : calendar ? "calendar" : music ? "music" : picker ? "picker" : settings ? "settings" : ""
 
   // X position (in screen pixels) of the music chip, so the music popup opens right above it
   property real musicAnchorX: 0
   // Same for the options of a background app: they open above its icon
   property real trayAnchorX: 0
 
-  readonly property bool any: launcher || power || picker || music || wifi || bluetooth || menu || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout || notifications
+  readonly property bool any: launcher || power || picker || music || wifi || bluetooth || menu || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout || notifications || settings
   // These popups have text input or key navigation
   // Esc only works in a panel that has the keyboard. Volume and brightness pop out by themselves
   // (a volume key), and must not take the keyboard from your apps then, so they only get it
   // when you opened them from the menu.
   readonly property bool wantsKeyboard: launcher || power || picker || wifi || bluetooth || menu
-                                        || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout || notifications
+                                        || keybinds || clipboard || screenshot || calendar || traymenu || battery || kblayout || notifications || settings
                                         || (fromMenu && (volume || brightness))
 
   function closeAll() {
@@ -73,6 +75,7 @@ Singleton {
     battery = false
     kblayout = false
     notifications = false
+    settings = false
     fromMenu = false
     volume = false
     brightness = false

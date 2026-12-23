@@ -46,28 +46,7 @@ Item {
     {
       "label": "Settings",
       "icon": "settings",
-      "submenu": [
-        {
-          "label": "Wi-Fi",
-          "icon": "wifi",
-          "open": "wifi"
-        },
-        {
-          "label": "Bluetooth",
-          "icon": "bluetooth",
-          "open": "bluetooth"
-        },
-        {
-          "label": "Audio",
-          "icon": "volume",
-          "open": "volume"
-        },
-        {
-          "label": "Brightness",
-          "icon": "brightness",
-          "open": "brightness"
-        }
-      ]
+      "open": "settings"
     }, 
     {
       "label": "System",

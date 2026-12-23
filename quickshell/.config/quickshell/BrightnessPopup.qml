@@ -38,9 +38,10 @@ Item {
     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
     spacing: 14
 
-    OsdSlider {
+    PillSlider {
       width: parent.width
       visible: Brightness.available
+      icon: Icons.brightness(Brightness.value)
       label: "Brightness"
       value: Brightness.value
       valueText: Math.round(Brightness.value * 100) + "%"
@@ -92,7 +93,7 @@ Item {
         Rectangle {
           anchors.verticalCenter: parent.verticalCenter
           width: 32; height: 32; radius: 8
-          color: arrowMouse.containsMouse || root.expanded ? Theme.overlay : Theme.surface
+          color: arrowMouse.containsMouse || root.expanded ? Theme.tint(0.32) : Theme.tint(0.16)
 
           Text {
             anchors.centerIn: parent
@@ -150,7 +151,7 @@ Item {
               width: (options.width - 18) / 4
               height: 46
               radius: 10
-              color: current ? Theme.accent : chipMouse.containsMouse ? Theme.overlay : Theme.surface
+              color: current ? Theme.accent : chipMouse.containsMouse ? Theme.tint(0.32) : Theme.tint(0.16)
               Behavior on color { ColorAnimation { duration: 120 } }
 
               Column {
@@ -184,13 +185,15 @@ Item {
         }
 
         // Any temperature in between
-        OsdSlider {
+        PillSlider {
           width: parent.width
+          icon: Icons.named("moon")
           label: "Custom"
           value: Night.warmth
           dim: !Night.active
           valueText: Night.temperature + "K"
           onMoved: v => Night.setWarmth(v)
+          onIconClicked: Night.toggle()   // click the moon to turn it on or off
         }
       }
     }

@@ -40,14 +40,15 @@ Item {
     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
     spacing: 12
 
-    OsdSlider {
+    PillSlider {
       width: parent.width
+      icon: Icons.volume(Audio.volume, Audio.muted)
       label: "Volume"
       value: Audio.volume
       dim: Audio.muted
       valueText: Audio.muted ? "Muted" : Math.round(Audio.volume * 100) + "%"
       onMoved: v => Audio.setVolume(v)
-      onLabelClicked: Audio.toggleMute()   // click the name to mute
+      onIconClicked: Audio.toggleMute()   // click the icon to mute
     }
 
     // The volume of each program. It only exists while sound comes from more than one program

@@ -12,6 +12,7 @@ Item {
   // from the bar, so these only keep their places.
   readonly property Item artTarget: artBox
   readonly property Item titleTarget: titleText
+  readonly property Item waveTarget: waveBox
 
   implicitWidth: 340
   implicitHeight: content.implicitHeight + 40
@@ -96,6 +97,13 @@ Item {
         font.pixelSize: 15
         elide: Text.ElideRight
       }
+    }
+
+    // MusicFlight.qml expands the bar equalizer into this full-width waveform track.
+    Item {
+      id: waveBox
+      width: parent.width
+      height: 34
     }
 
     // Seek bar + timestamps

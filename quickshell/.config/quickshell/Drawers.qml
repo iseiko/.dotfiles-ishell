@@ -275,8 +275,10 @@ Scope {
         panel: mainPanel
         chipArt: bar.musicArtItem
         chipTitle: bar.musicTitleItem
+        chipWave: bar.musicWaveItem
         targetArt: musicContent.artTarget
         targetTitle: musicContent.titleTarget
+        targetWave: musicContent.waveTarget
       }
     }
   }

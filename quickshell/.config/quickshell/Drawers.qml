@@ -224,7 +224,6 @@ Scope {
           SettingsPanel {
             anchors.fill: parent
             implicitWidth: Math.min(1040, scene.width - scene.inset * 2)
-            implicitHeight: 780
           }
         }
       }

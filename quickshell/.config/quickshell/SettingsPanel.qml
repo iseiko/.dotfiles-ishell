@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Qt.labs.folderlistmodel
 import Quickshell.Bluetooth
 import Quickshell.Hyprland
 import Quickshell.Services.UPower
@@ -10,7 +11,7 @@ Item {
   id: root
 
   implicitWidth: 1040
-  implicitHeight: 780
+  implicitHeight: Math.min(Math.max(stack.implicitHeight + 48, 320), 780)
 
   property string activeTab: "Home"
   property string audioOpenList: ""
@@ -43,6 +44,9 @@ Item {
   property var monitors: []
   property string selectedMonitorName: ""
   property string draftMode: ""
+  property string draftResolution: ""
+  property string draftRefreshRate: ""
+  property string displayOpenDropdown: ""
   property real draftScale: 1
   property bool draftHdr: false
   property string displayError: ""
@@ -54,6 +58,24 @@ Item {
   property string appError: ""
   property string appNotice: ""
   property bool flatpakAvailable: true
+  property string chargeStartPath: ""
+  property string chargeEndPath: ""
+  property int chargeStart: 0
+  property int chargeEnd: 0
+  property int draftChargeStart: 60
+  property int draftChargeEnd: 80
+  property string profilePicture: "file://" + Quickshell.env("HOME") + "/.face"
+  property bool profilePickerOpen: false
+  property real profilePickerProgress: 0
+  property string profilePickerError: ""
+  property string profilePictureError: ""
+  property string powerButtonAction: ""
+  property string powerError: ""
+  property string powerNotice: ""
+  Behavior on profilePickerProgress {
+    NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+  }
+  onProfilePickerOpenChanged: profilePickerProgress = profilePickerOpen ? 1 : 0
 
   readonly property var battery: UPower.displayDevice
   readonly property string username: Quickshell.env("USER") || "User"
@@ -66,6 +88,13 @@ Item {
     }
     if (Bluetooth.defaultAdapter)
       Bluetooth.defaultAdapter.discovering = activeTab === "Bluetooth" && Bluetooth.defaultAdapter.enabled
+    if (activeTab === "Power") {
+      Power.refresh()
+      refreshChargeLimit()
+      refreshPowerButtonAction()
+    }
+    if (activeTab === "Audio")
+      Audio.refreshCards()
   }
 
   readonly property var selectedMonitor: {
@@ -77,6 +106,23 @@ Item {
   }
   readonly property var modeOptions: selectedMonitor && Array.isArray(selectedMonitor.availableModes)
     ? selectedMonitor.availableModes : []
+  readonly property var resolutionOptions: {
+    const options = []
+    for (const mode of modeOptions) {
+      const resolution = String(mode).split("@")[0]
+      if (resolution && options.indexOf(resolution) < 0) options.push(resolution)
+    }
+    return options
+  }
+  readonly property var refreshRateOptions: {
+    const options = []
+    for (const mode of modeOptions) {
+      const parts = String(mode).split("@")
+      if (parts.length < 2 || parts[0] !== draftResolution || options.indexOf(parts[1]) >= 0) continue
+      options.push(parts[1])
+    }
+    return options
+  }
   readonly property var appEntries: {
     const q = searchText.toLowerCase()
     return pacmanApps.concat(flatpakApps, appImages)
@@ -87,6 +133,94 @@ Item {
   function appendSample(history, value) {
     const next = history.concat([value])
     return next.slice(Math.max(0, next.length - 48))
+  }
+
+  function duration(seconds) {
+    const minutes = Math.round(seconds / 60)
+    if (minutes < 1) return "less than a minute"
+    const hours = Math.floor(minutes / 60)
+    const remainder = minutes % 60
+    if (hours === 0) return remainder + " min"
+    return remainder === 0 ? hours + " h" : hours + " h " + remainder + " min"
+  }
+
+  function refreshChargeLimit() {
+    if (!chargeThresholdProc.running) chargeThresholdProc.running = true
+  }
+
+  function saveProfilePicture(path) {
+    if (!path.startsWith("/")) return
+    profilePictureError = ""
+    const match = path.match(/\.([A-Za-z0-9]{1,8})$/)
+    const extension = match ? match[1].toLowerCase() : "img"
+    profilePictureSaveProc.command = [
+      "sh", "-c",
+      'data="${XDG_DATA_HOME:-$HOME/.local/share}/quickshell"; state="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell"; mkdir -p "$data" "$state" && cp -- "$1" "$data/profile-picture.$2" && printf "%s\\n" "$data/profile-picture.$2" > "$state/profile-picture" && printf "%s\\n" "$data/profile-picture.$2"',
+      "quickshell-profile-picture", path, extension
+    ]
+    profilePictureSaveProc.running = true
+  }
+
+  function refreshPowerButtonAction() {
+    if (!powerButtonConfigProc.running) powerButtonConfigProc.running = true
+  }
+
+  function parsePowerButtonAction(text) {
+    const match = text.match(/^HandlePowerKey=(ignore|suspend|hibernate|poweroff)$/m)
+    powerButtonAction = match ? match[1] : ""
+  }
+
+  function parseChargeLimit(text) {
+    for (const line of text.trim().split("\n")) {
+      const fields = line.split("\t")
+      if (fields.length !== 4) continue
+      const [startPath, startText, endPath, endText] = fields
+      const start = Number(startText)
+      const end = Number(endText)
+      if (!startPath.startsWith("/sys/class/power_supply/")
+          || !endPath.startsWith("/sys/class/power_supply/")
+          || !startPath.endsWith("/charge_control_start_threshold")
+          || !endPath.endsWith("/charge_control_end_threshold")
+          || !isFinite(start) || !isFinite(end)) continue
+      chargeStartPath = startPath
+      chargeEndPath = endPath
+      chargeStart = start
+      chargeEnd = end
+      draftChargeStart = start
+      draftChargeEnd = end
+      return
+    }
+    chargeStartPath = ""
+    chargeEndPath = ""
+  }
+
+  function applyChargeThresholds() {
+    if (!chargeStartPath || !chargeEndPath
+        || !Number.isInteger(draftChargeStart) || !Number.isInteger(draftChargeEnd)
+        || draftChargeStart < 0 || draftChargeStart > 100
+        || draftChargeEnd < 1 || draftChargeEnd > 100
+        || draftChargeStart >= draftChargeEnd) return
+    powerError = ""
+    powerNotice = ""
+    setChargeLimitProc.command = [
+      "pkexec", "sh", "-c",
+      'case "$1:$2" in *[!0-9:]*|:*|*:) exit 2 ;; esac; [ "$1" -ge 0 ] && [ "$1" -lt "$2" ] && [ "$2" -le 100 ] || exit 2; case "$3" in /sys/class/power_supply/*/charge_control_start_threshold) ;; *) exit 2 ;; esac; case "$4" in /sys/class/power_supply/*/charge_control_end_threshold) ;; *) exit 2 ;; esac; old_end=$(cat "$4") || exit; if [ "$1" -gt "$old_end" ]; then printf "%s\\n" "$2" > "$4" && printf "%s\\n" "$1" > "$3"; else printf "%s\\n" "$1" > "$3" && printf "%s\\n" "$2" > "$4"; fi',
+      "quickshell-charge-thresholds", String(draftChargeStart), String(draftChargeEnd),
+      chargeStartPath, chargeEndPath
+    ]
+    setChargeLimitProc.running = true
+  }
+
+  function applyPowerButtonAction() {
+    if (!["ignore", "suspend", "hibernate", "poweroff"].includes(powerButtonAction)) return
+    powerError = ""
+    powerNotice = ""
+    powerButtonProc.command = [
+      "pkexec", "sh", "-c",
+      'install -d -m 0755 /etc/systemd/logind.conf.d && printf "[Login]\\nHandlePowerKey=%s\\n" "$1" > /etc/systemd/logind.conf.d/90-quickshell-settings.conf',
+      "quickshell-power-button", powerButtonAction
+    ]
+    powerButtonProc.running = true
   }
 
   function formatBytes(value) {
@@ -219,20 +353,35 @@ Item {
 
   function selectMonitor(name) {
     selectedMonitorName = name
+    displayOpenDropdown = ""
     const monitor = selectedMonitor
     if (!monitor) return
     draftMode = monitor.width + "x" + monitor.height + "@"
       + Number(monitor.refreshRate).toFixed(2) + "Hz"
+    const parts = draftMode.split("@")
+    draftResolution = parts[0]
+    draftRefreshRate = parts[1]
     draftScale = Number(monitor.scale)
     draftHdr = monitor.cm === "hdr"
     displayError = ""
   }
 
-  function cycleMode(direction) {
-    if (modeOptions.length === 0) return
-    const current = modeOptions.indexOf(draftMode)
-    const next = current < 0 ? 0 : (current + direction + modeOptions.length) % modeOptions.length
-    draftMode = modeOptions[next]
+  function selectResolution(resolution) {
+    draftResolution = resolution
+    const rates = []
+    for (const mode of modeOptions) {
+      const parts = String(mode).split("@")
+      if (parts.length > 1 && parts[0] === resolution && rates.indexOf(parts[1]) < 0)
+        rates.push(parts[1])
+    }
+    if (rates.indexOf(draftRefreshRate) < 0)
+      draftRefreshRate = rates.length > 0 ? rates[0] : ""
+    draftMode = draftResolution && draftRefreshRate ? draftResolution + "@" + draftRefreshRate : ""
+  }
+
+  function selectRefreshRate(rate) {
+    draftRefreshRate = rate
+    draftMode = draftResolution && rate ? draftResolution + "@" + rate : ""
   }
 
   function applyDisplaySettings() {
@@ -280,7 +429,7 @@ Item {
     const icons = {
       "Home": Icons.apps, "Display": Icons.named("brightness"), "Audio": Icons.volume(Audio.volume, Audio.muted),
       "Wi-Fi": Icons.wifi(Wifi.strength), "Bluetooth": Icons.bluetooth,
-      "Apps": Icons.apps, "Activity": Icons.named("settings")
+      "Apps": Icons.apps, "Activity": Icons.named("settings"), "Power": Icons.battery(100, false)
     }
     return icons[tab] || Icons.apps
   }
@@ -329,6 +478,80 @@ Item {
     stdout: StdioCollector { onStreamFinished: root.parseMonitorData(text) }
     stderr: StdioCollector {
       onStreamFinished: if (text.trim() !== "") root.displayError = text.trim()
+    }
+  }
+  Process {
+    id: chargeThresholdProc
+    command: ["sh", "-c",
+      'for end in /sys/class/power_supply/*/charge_control_end_threshold; do start="${end%charge_control_end_threshold}charge_control_start_threshold"; [ -r "$start" ] && [ -r "$end" ] || continue; printf "%s\\t" "$start"; cat "$start"; printf "%s\\t" "$end"; cat "$end"; done']
+    stdout: StdioCollector { onStreamFinished: root.parseChargeLimit(text) }
+    onExited: (exitCode, exitStatus) => {
+      if (exitCode !== 0) root.powerError = "Could not read the battery charge thresholds."
+    }
+  }
+  Process {
+    id: profilePictureLoadProc
+    command: ["cat", (Quickshell.env("XDG_STATE_HOME")
+      || Quickshell.env("HOME") + "/.local/state") + "/quickshell/profile-picture"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const path = text.trim()
+        if (path.startsWith("/") || path.startsWith("file:///")) root.profilePicture = path
+      }
+    }
+  }
+  Process {
+    id: profilePictureSaveProc
+    stdout: StdioCollector { id: profilePictureSaveOut }
+    onExited: (exitCode, exitStatus) => {
+      if (exitCode !== 0) {
+        root.profilePictureError = "Could not save the profile picture."
+        root.profilePickerError = root.profilePictureError
+        return
+      }
+      root.profilePicture = profilePictureSaveOut.text.trim()
+      root.profilePickerOpen = false
+    }
+    stderr: StdioCollector {
+      onStreamFinished: {
+        if (text.trim() === "") return
+        root.profilePictureError = text.trim()
+        root.profilePickerError = root.profilePictureError
+      }
+    }
+  }
+  Process {
+    id: powerButtonConfigProc
+    command: ["sh", "-c",
+      'test -r /etc/systemd/logind.conf.d/90-quickshell-settings.conf && cat /etc/systemd/logind.conf.d/90-quickshell-settings.conf || true']
+    stdout: StdioCollector { onStreamFinished: root.parsePowerButtonAction(text) }
+  }
+  Process {
+    id: setChargeLimitProc
+    onExited: (exitCode, exitStatus) => {
+      if (exitCode !== 0) {
+        root.powerError = "Could not set the charge limit. Check that a Polkit authorization agent is running."
+        return
+      }
+      root.powerNotice = "Charge thresholds set: start at " + root.draftChargeStart
+        + "% and stop at " + root.draftChargeEnd + "%."
+      root.refreshChargeLimit()
+    }
+    stderr: StdioCollector {
+      onStreamFinished: if (text.trim() !== "") root.powerError = text.trim()
+    }
+  }
+  Process {
+    id: powerButtonProc
+    onExited: (exitCode, exitStatus) => {
+      if (exitCode !== 0) {
+        root.powerError = "Could not save the power-button action. Check that a Polkit authorization agent is running."
+        return
+      }
+      root.powerNotice = "Power-button action saved. It takes effect after the next reboot."
+    }
+    stderr: StdioCollector {
+      onStreamFinished: if (text.trim() !== "") root.powerError = text.trim()
     }
   }
   Process {
@@ -480,16 +703,31 @@ Item {
     running: Visibilities.settings
     onTriggered: root.refreshMonitors()
   }
+  Timer {
+    interval: 3000
+    repeat: true
+    running: Visibilities.settings && root.activeTab === "Power"
+    onTriggered: Power.refresh()
+  }
   Connections {
     target: Visibilities
     function onSettingsChanged() {
       if (Visibilities.settings) {
         root.refreshMonitors()
         root.refreshApps()
+        if (root.activeTab === "Audio")
+          Audio.refreshCards()
+        if (root.activeTab === "Power") {
+          Power.refresh()
+          root.refreshChargeLimit()
+          root.refreshPowerButtonAction()
+        }
         if (root.activeTab === "Bluetooth" && Bluetooth.defaultAdapter)
           Bluetooth.defaultAdapter.discovering = Bluetooth.defaultAdapter.enabled
-      } else if (!Visibilities.bluetooth && Bluetooth.defaultAdapter) {
-        Bluetooth.defaultAdapter.discovering = false
+      } else {
+        root.profilePickerOpen = false
+        if (!Visibilities.bluetooth && Bluetooth.defaultAdapter)
+          Bluetooth.defaultAdapter.discovering = false
       }
     }
   }
@@ -540,6 +778,7 @@ Item {
       color: Theme.accent
       font.pixelSize: 19
     }
+
     Text {
       anchors { left: parent.left; top: parent.top; leftMargin: 44; topMargin: 14; right: parent.right; rightMargin: 12 }
       text: parent.heading
@@ -626,6 +865,7 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: 28
+    bottomLeftRadius: 28
     color: Theme.base
     border.width: 1
     border.color: Theme.overlay
@@ -639,7 +879,9 @@ Item {
       id: sidebar
       width: 210
       height: parent.height
+      bottomLeftRadius: 28
       color: Theme.surface
+      clip: true
 
       Column {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
@@ -655,7 +897,7 @@ Item {
         }
 
         Repeater {
-          model: ["Home", "Display", "Audio", "Wi-Fi", "Bluetooth", "Apps", "Activity"]
+          model: ["Home", "Display", "Audio", "Wi-Fi", "Bluetooth", "Power", "Apps", "Activity"]
           delegate: Rectangle {
             id: tabRow
             required property string modelData
@@ -706,7 +948,7 @@ Item {
       Flickable {
         anchors.fill: parent
         contentWidth: width
-        contentHeight: stack.implicitHeight + 40
+        contentHeight: stack.implicitHeight + 48
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
@@ -747,6 +989,7 @@ Item {
                 anchors { fill: parent; margins: 16 }
                 spacing: 16
                 Rectangle {
+                  id: avatarButton
                   width: 76; height: 76; radius: 38
                   anchors.verticalCenter: parent.verticalCenter
                   color: Theme.overlay
@@ -754,7 +997,7 @@ Item {
                     id: avatar
                     anchors.fill: parent
                     radius: 38
-                    source: "file://" + Quickshell.env("HOME") + "/.face"
+                    source: root.profilePicture
                     visible: status === Image.Ready
                   }
                   Text {
@@ -765,6 +1008,31 @@ Item {
                     font.pixelSize: 30
                     font.bold: true
                   }
+                  Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "#99000000"
+                    visible: avatarMouse.containsMouse
+                    Text {
+                      anchors.centerIn: parent
+                      text: "Edit"
+                      color: "white"
+                      font.pixelSize: 12
+                      font.bold: true
+                    }
+                  }
+                  MouseArea {
+                    id: avatarMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Choose profile picture"
+                    onClicked: {
+                      root.profilePickerError = ""
+                      root.profilePickerOpen = true
+                    }
+                  }
                 }
                 Column {
                   anchors.verticalCenter: parent.verticalCenter
@@ -772,6 +1040,12 @@ Item {
                   Text { text: root.username; color: Theme.text; font.pixelSize: 21; font.bold: true }
                   Text { text: root.desktopName + " desktop"; color: Theme.subtext; font.pixelSize: 14 }
                   Text { text: root.distroName; color: Theme.muted; font.pixelSize: 12 }
+                  Text {
+                    visible: root.profilePictureError !== "" || root.profilePickerError !== ""
+                    text: root.profilePictureError || root.profilePickerError
+                    color: Theme.danger
+                    font.pixelSize: 11
+                  }
                 }
                 Item { width: parent.width - 440; height: 1 }
                 Image {
@@ -875,33 +1149,46 @@ Item {
 
             Rectangle {
               width: parent.width
-              height: 204
+              height: displayControls.implicitHeight + 36
               radius: 16
               color: Theme.surface
               Column {
+                id: displayControls
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
                 spacing: 14
 
-                Item {
+                Row {
                   width: parent.width
-                  height: 38
-                  Text {
-                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                    text: "Resolution & refresh rate"
-                    color: Theme.text
-                    font.pixelSize: 14
-                  }
-                  Row {
-                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    spacing: 10
-                    ActionButton { label: "‹"; onClicked: root.cycleMode(-1); disabled: root.modeOptions.length < 2 }
-                    Text {
-                      anchors.verticalCenter: parent.verticalCenter
-                      text: root.draftMode || "Unavailable"
-                      color: Theme.subtext
-                      font.pixelSize: 13
+                  spacing: 12
+                  OptionDropdown {
+                    id: resolutionDropdown
+                    width: (parent.width - 12) / 2
+                    title: "RESOLUTION"
+                    key: "resolution"
+                    options: root.resolutionOptions
+                    selected: root.draftResolution
+                    expanded: root.displayOpenDropdown === key
+                    onToggleRequested: key => root.displayOpenDropdown =
+                      root.displayOpenDropdown === key ? "" : key
+                    onChosen: value => {
+                      root.selectResolution(value)
+                      root.displayOpenDropdown = ""
                     }
-                    ActionButton { label: "›"; onClicked: root.cycleMode(1); disabled: root.modeOptions.length < 2 }
+                  }
+                  OptionDropdown {
+                    id: refreshDropdown
+                    width: (parent.width - 12) / 2
+                    title: "REFRESH RATE"
+                    key: "refresh"
+                    options: root.refreshRateOptions
+                    selected: root.draftRefreshRate
+                    expanded: root.displayOpenDropdown === key
+                    onToggleRequested: key => root.displayOpenDropdown =
+                      root.displayOpenDropdown === key ? "" : key
+                    onChosen: value => {
+                      root.selectRefreshRate(value)
+                      root.displayOpenDropdown = ""
+                    }
                   }
                 }
 
@@ -1021,6 +1308,64 @@ Item {
               onToggled: root.audioOpenList = root.audioOpenList === "output" ? "" : "output"
               onChosen: device => { Audio.setOutput(device); root.audioOpenList = "" }
             }
+            Text {
+              text: "SOUND CARD PROFILES"
+              color: Theme.muted
+              font.pixelSize: 11
+              font.bold: true
+            }
+            Text {
+              width: parent.width
+              text: "Built-in speakers can be hidden when the sound card is using an HDMI-only profile. Choose an analog profile to enable laptop speakers."
+              color: Theme.subtext
+              font.pixelSize: 12
+              wrapMode: Text.Wrap
+            }
+            Text {
+              visible: Audio.cardProfileError !== ""
+              text: Audio.cardProfileError
+              color: Theme.danger
+              font.pixelSize: 12
+              wrapMode: Text.Wrap
+            }
+            Repeater {
+              model: Audio.cards
+              delegate: Rectangle {
+                id: soundCard
+                required property var modelData
+                width: parent.width
+                height: cardColumn.implicitHeight + 24
+                radius: 14
+                color: Theme.surface
+                Column {
+                  id: cardColumn
+                  anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                  spacing: 8
+                  Text {
+                    width: parent.width
+                    text: soundCard.modelData.description
+                    color: Theme.text
+                    font.pixelSize: 13
+                    font.bold: true
+                    elide: Text.ElideRight
+                  }
+                  Flow {
+                    width: parent.width
+                    spacing: 6
+                    Repeater {
+                      model: soundCard.modelData.profiles
+                      delegate: ActionButton {
+                        required property var modelData
+                        label: modelData.description
+                        emphasized: modelData.name === soundCard.modelData.activeProfile
+                        disabled: modelData.name === soundCard.modelData.activeProfile
+                        onClicked: Audio.setCardProfile(soundCard.modelData.name, modelData.name)
+                      }
+                    }
+                  }
+                }
+              }
+            }
             DeviceDropdown {
               width: parent.width
               title: "INPUT DEVICE"
@@ -1046,6 +1391,203 @@ Item {
           BluetoothPopup {
             width: parent.width
             visible: root.activeTab === "Bluetooth"
+          }
+
+          Column {
+            width: parent.width
+            spacing: 14
+            visible: root.activeTab === "Power"
+
+            Row {
+              width: parent.width
+              spacing: 12
+              InfoCard {
+                width: (parent.width - 12) / 2
+                heading: "BATTERY"
+                value: root.battery.isPresent ? Math.round(root.battery.percentage * 100) + "%" : "No battery detected"
+                detail: root.battery.state === UPowerDeviceState.Charging ? "Charging"
+                      : root.battery.state === UPowerDeviceState.FullyCharged ? "Fully charged" : "Discharging"
+                icon: Icons.battery(root.battery.isPresent ? Math.round(root.battery.percentage * 100) : 0,
+                                    root.battery.state === UPowerDeviceState.Charging)
+              }
+              InfoCard {
+                width: (parent.width - 12) / 2
+                heading: root.battery.state === UPowerDeviceState.Charging ? "TIME TO FULL" : "TIME REMAINING"
+                value: !root.battery.isPresent ? "Unavailable"
+                     : root.battery.state === UPowerDeviceState.FullyCharged ? "Fully charged"
+                     : root.battery.state === UPowerDeviceState.Charging
+                       ? (root.battery.timeToFull > 0 ? root.duration(root.battery.timeToFull) : "Estimating...")
+                       : (root.battery.timeToEmpty > 0 ? root.duration(root.battery.timeToEmpty) : "Estimating...")
+                detail: "Estimate provided by UPower"
+                icon: Icons.named("calendar")
+              }
+            }
+
+            Rectangle {
+              width: parent.width
+              height: 202
+              radius: 16
+              color: Theme.surface
+              Column {
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
+                spacing: 8
+                Text { text: "BATTERY CHARGE RANGE"; color: Theme.text; font.pixelSize: 14; font.bold: true }
+                Text {
+                  width: parent.width
+                  text: root.chargeStartPath && root.chargeEndPath
+                    ? "Start charging at or below " + root.draftChargeStart + "%; stop at "
+                      + root.draftChargeEnd + "%. Currently set: " + root.chargeStart + "% / "
+                      + root.chargeEnd + "%. The laptop should use adapter power while charging is paused."
+                    : "This laptop does not expose both charge start and stop controls."
+                  color: Theme.subtext
+                  font.pixelSize: 12
+                  wrapMode: Text.Wrap
+                }
+                Row {
+                  width: parent.width
+                  spacing: 14
+                  Text {
+                    width: 118
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Minimum: " + root.draftChargeStart + "%"
+                    color: Theme.text
+                    font.pixelSize: 13
+                  }
+                  ActionButton {
+                    label: "−"
+                    disabled: !root.chargeStartPath || root.draftChargeStart <= 0
+                    onClicked: root.draftChargeStart = Math.max(0, root.draftChargeStart - 5)
+                  }
+                  ActionButton {
+                    label: "+"
+                    disabled: !root.chargeStartPath || root.draftChargeStart >= 99
+                    onClicked: root.draftChargeStart = Math.min(99, root.draftChargeStart + 5)
+                  }
+                  Text {
+                    width: 118
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Maximum: " + root.draftChargeEnd + "%"
+                    color: Theme.text
+                    font.pixelSize: 13
+                  }
+                  ActionButton {
+                    label: "−"
+                    disabled: !root.chargeEndPath || root.draftChargeEnd <= 2
+                    onClicked: root.draftChargeEnd = Math.max(2, root.draftChargeEnd - 5)
+                  }
+                  ActionButton {
+                    label: "+"
+                    disabled: !root.chargeEndPath || root.draftChargeEnd >= 100
+                    onClicked: root.draftChargeEnd = Math.min(100, root.draftChargeEnd + 5)
+                  }
+                }
+                ActionButton {
+                  label: "Apply charge range"
+                  emphasized: true
+                  disabled: !root.chargeStartPath || !root.chargeEndPath
+                    || root.draftChargeStart >= root.draftChargeEnd || setChargeLimitProc.running
+                  onClicked: root.applyChargeThresholds()
+                }
+              }
+            }
+
+            Rectangle {
+              width: parent.width
+              height: 126
+              radius: 16
+              color: Theme.surface
+              Column {
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
+                spacing: 10
+                Text { text: "POWER PROFILE"; color: Theme.text; font.pixelSize: 14; font.bold: true }
+                Row {
+                  spacing: 8
+                  Repeater {
+                    model: Power.profiles
+                    delegate: ActionButton {
+                      required property var modelData
+                      label: modelData.name
+                      emphasized: Power.current === modelData.id
+                      disabled: !Power.available
+                      onClicked: Power.set(modelData.id)
+                    }
+                  }
+                }
+                Text {
+                  width: parent.width
+                  text: Power.available ? "Managed by TLP power profiles."
+                    : "TLP power profiles are unavailable. Enable the tlp-pd service to use them."
+                  color: Theme.muted
+                  font.pixelSize: 12
+                  wrapMode: Text.Wrap
+                }
+              }
+            }
+
+            Rectangle {
+              width: parent.width
+              height: 154
+              radius: 16
+              color: Theme.surface
+              Column {
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
+                spacing: 10
+                Text { text: "POWER BUTTON"; color: Theme.text; font.pixelSize: 14; font.bold: true }
+                Text {
+                  width: parent.width
+                  text: root.powerButtonAction === "" ? "No power-button override has been saved here; system configuration applies."
+                    : "Selected action: " + root.powerButtonAction
+                  color: Theme.subtext
+                  font.pixelSize: 12
+                }
+                Row {
+                  spacing: 8
+                  Repeater {
+                    model: [
+                      { id: "suspend", name: "Suspend" },
+                      { id: "hibernate", name: "Hibernate" },
+                      { id: "poweroff", name: "Power off" },
+                      { id: "ignore", name: "Do nothing" }
+                    ]
+                    delegate: ActionButton {
+                      required property var modelData
+                      label: modelData.name
+                      emphasized: root.powerButtonAction === modelData.id
+                      onClicked: root.powerButtonAction = modelData.id
+                    }
+                  }
+                  ActionButton {
+                    label: "Save"
+                    emphasized: true
+                    disabled: root.powerButtonAction === "" || powerButtonProc.running
+                    onClicked: root.applyPowerButtonAction()
+                  }
+                }
+                Text {
+                  width: parent.width
+                  text: "Saving requires authorization and takes effect after reboot."
+                  color: Theme.muted
+                  font.pixelSize: 11
+                }
+              }
+            }
+
+            Text {
+              width: parent.width
+              visible: root.powerNotice !== ""
+              text: root.powerNotice
+              color: Theme.success
+              font.pixelSize: 12
+              wrapMode: Text.Wrap
+            }
+            Text {
+              width: parent.width
+              visible: root.powerError !== ""
+              text: root.powerError
+              color: Theme.danger
+              font.pixelSize: 12
+              wrapMode: Text.Wrap
+            }
           }
 
           Column {
@@ -1258,10 +1800,153 @@ Item {
   Component.onCompleted: {
     refreshMonitors()
     refreshApps()
+    if (!profilePictureLoadProc.running) profilePictureLoadProc.running = true
     if (cpuProc.running === false) cpuProc.running = true
     if (gpuProc.running === false) gpuProc.running = true
     if (diskProc.running === false) diskProc.running = true
     if (networkProc.running === false) networkProc.running = true
+  }
+
+  FolderListModel {
+    id: profilePicturesFolder
+    folder: "file://" + Quickshell.env("HOME") + "/Pictures/pfp"
+    nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp",
+                  "*.PNG", "*.JPG", "*.JPEG", "*.WEBP", "*.BMP"]
+    showDirs: false
+  }
+
+  Rectangle {
+    anchors.fill: parent
+    z: 30
+    visible: root.profilePickerOpen || root.profilePickerProgress > 0.01
+    color: Qt.rgba(0, 0, 0, 0.68 * root.profilePickerProgress)
+
+    MouseArea {
+      anchors.fill: parent
+      onClicked: root.profilePickerOpen = false
+    }
+
+    Rectangle {
+      id: profilePickerCard
+      anchors.centerIn: parent
+      width: Math.min(parent.width - 48, 760)
+      height: Math.min(parent.height - 48, 560)
+      radius: 22
+      color: Theme.surface
+      border.width: 1
+      border.color: Theme.overlay
+      scale: 0.92 + 0.08 * root.profilePickerProgress
+      opacity: root.profilePickerProgress
+      clip: true
+
+      MouseArea { anchors.fill: parent }
+
+      Column {
+        anchors.fill: parent
+        anchors.margins: 18
+        spacing: 12
+
+        Item {
+          width: parent.width
+          height: 48
+          Column {
+            anchors { left: parent.left; right: closePicker.left; verticalCenter: parent.verticalCenter }
+            spacing: 3
+            Text {
+              text: "Choose profile picture"
+              color: Theme.text
+              font.pixelSize: 20
+              font.bold: true
+            }
+            Text {
+              text: "~/Pictures/pfp"
+              color: Theme.muted
+              font.pixelSize: 12
+            }
+          }
+          ActionButton {
+            id: closePicker
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            label: "Close"
+            onClicked: root.profilePickerOpen = false
+          }
+        }
+
+        Text {
+          width: parent.width
+          visible: root.profilePickerError !== ""
+          text: root.profilePickerError
+          color: Theme.danger
+          font.pixelSize: 12
+          wrapMode: Text.Wrap
+        }
+
+        Text {
+          width: parent.width
+          visible: profilePicturesFolder.count === 0
+          text: "No pictures found. Add PNG, JPG, JPEG, WEBP or BMP images to ~/Pictures/pfp."
+          color: Theme.muted
+          font.pixelSize: 13
+          wrapMode: Text.Wrap
+        }
+
+        GridView {
+          id: profilePicturesGrid
+          width: parent.width
+          height: Math.max(0, parent.height - (root.profilePickerError === "" ? 68 : 92))
+          clip: true
+          cellWidth: 172
+          cellHeight: 172
+          model: profilePicturesFolder
+          boundsBehavior: Flickable.StopAtBounds
+
+          delegate: Rectangle {
+            id: pictureTile
+            required property string filePath
+            required property string fileName
+            width: profilePicturesGrid.cellWidth - 12
+            height: profilePicturesGrid.cellHeight - 12
+            radius: 14
+            color: Theme.overlay
+            clip: true
+
+            Image {
+              anchors.fill: parent
+              source: "file://" + pictureTile.filePath
+              fillMode: Image.PreserveAspectCrop
+              asynchronous: true
+            }
+            Rectangle {
+              anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+              height: 34
+              color: "#99000000"
+              Text {
+                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                verticalAlignment: Text.AlignVCenter
+                text: pictureTile.fileName
+                color: "white"
+                font.pixelSize: 11
+                elide: Text.ElideMiddle
+              }
+            }
+            Rectangle {
+              anchors.fill: parent
+              radius: parent.radius
+              color: "transparent"
+              border.width: pictureMouse.containsMouse ? 3 : 0
+              border.color: Theme.accent
+            }
+            MouseArea {
+              id: pictureMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: root.saveProfilePicture(pictureTile.filePath)
+            }
+          }
+        }
+      }
+    }
   }
 
   focus: Visibilities.settings
@@ -1272,5 +1957,8 @@ Item {
     }
   }
 
-  Keys.onEscapePressed: Visibilities.back()
+  Keys.onEscapePressed: {
+    if (profilePickerOpen) profilePickerOpen = false
+    else Visibilities.back()
+  }
 }

@@ -47,7 +47,7 @@ Item {
       "label": "Settings",
       "icon": "settings",
       "open": "settings"
-    }, 
+    },
     {
       "label": "System",
       "icon": "power",

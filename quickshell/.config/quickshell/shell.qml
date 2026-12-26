@@ -1,4 +1,9 @@
 import Quickshell
+import 'ConnectionsConf'
+import 'ModulesConf'
+import 'OSDConf'
+import 'ScriptsConf'
+
 
 // Main file, it only launches the other modules
 ShellRoot {

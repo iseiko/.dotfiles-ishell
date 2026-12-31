@@ -46,6 +46,14 @@ Item {
     orientation: ListView.Horizontal
     spacing: 14
     clip: true
+    // Round the clip so a wallpaper cut off at the end of the row keeps a round edge
+    layer.enabled: true
+    layer.smooth: true
+    layer.effect: ShaderEffect {
+      fragmentShader: "../shaders/clip.frag.qsb"
+      property vector2d size: Qt.vector2d(Math.max(1, list.width), Math.max(1, list.height))
+      property real radius: 16
+    }
     currentIndex: 0
 
     cacheBuffer: 500

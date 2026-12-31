@@ -1,0 +1,75 @@
+{
+  "items": [
+    {
+      "label": "Apps",
+      "icon": "apps",
+      "open": "launcher"
+    },
+    {
+      "label": "Clipboard",
+      "icon": "clipboard",
+      "open": "clipboard"
+    },
+    {
+      "label": "Notifications",
+      "icon": "bell",
+      "open": "notifications"
+    },
+    {
+      "label": "Calendar",
+      "icon": "calendar",
+      "open": "calendar"
+    },
+    {
+      "label": "Wallpaper",
+      "icon": "wallpaper",
+      "open": "picker"
+    },
+    {
+      "label": "Keybinds",
+      "icon": "keyboard",
+      "open": "keybinds"
+    },
+    {
+      "label": "Settings",
+      "icon": "settings",
+      "open": "settings"
+    },
+    {
+      "label": "System",
+      "icon": "power",
+      "submenu": [
+        {
+          "label": "Lock",
+          "icon": "lock",
+          "command": "qs ipc call lock lock"
+        },
+        {
+          "label": "Suspend",
+          "icon": "suspend",
+          "command": "systemctl suspend"
+        },
+        {
+          "label": "Hibernate",
+          "icon": "hibernate",
+          "command": "systemctl hibernate"
+        },
+        {
+          "label": "Logout",
+          "icon": "logout",
+          "command": "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
+        },
+        {
+          "label": "Reboot",
+          "icon": "reboot",
+          "command": "systemctl soft-reboot"
+        },
+        {
+          "label": "Shutdown",
+          "icon": "power",
+          "command": "systemctl poweroff"
+        }
+      ]
+    }
+  ]
+}

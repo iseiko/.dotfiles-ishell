@@ -85,8 +85,7 @@ hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),
 ----------------
 -- Screenshot --
 ----------------
--- local shot ="zsh" ..  "~/.config/quickshell/scripts/screenshot.sh"
-local shot = "zsh " .. os.getenv("HOME") .. "/.config/quickshell/scripts/screenshot.sh"
+local shot = 'bash "' .. os.getenv("HOME") .. '/.config/quickshell-next/scripts/screenshot.sh"'
 
 -- Área: salva e copia
 hl.bind("Print", hl.dsp.exec_cmd(shot .. " region ask"))

@@ -12,10 +12,19 @@ require("./modules/*")
 -------------------
 
 
+-- Which shell to run. Set useNextShell to false to go back to the previous one.
+-- QS_CONFIG_PATH makes every `qs` and `qs ipc call ...` in the binds reach the chosen shell.
+local useNextShell = true
+local nextShell = os.getenv("HOME") .. "/.config/quickshell-next"
+local probe = io.open(nextShell .. "/shell.qml", "r")
+if probe then probe:close() else useNextShell = false end
+if useNextShell then hl.env("QS_CONFIG_PATH", nextShell) end
+
 hl.on("hyprland.start", function () 
    hl.exec_cmd("awww-daemon")
    hl.exec_cmd("sh -c 'sleep 1; awww img '$(cat ~/.cache/current_wall)''")
-   hl.exec_cmd([[qs --log-rules "qt.qpa.wayland.textinput.warning=false"]])
+   hl.exec_cmd((useNextShell and ("qs -n -p '" .. nextShell .. "'") or "qs")
+      .. [[ --log-rules "qt.qpa.wayland.textinput.warning=false"]])
    hl.exec_cmd(" hyprctl setcursor Bibata-Modern-Ice 24")
    hl.exec_cmd("wl-paste --type text --watch cliphist store")
    hl.exec_cmd("wl-paste --type image --watch cliphist store")

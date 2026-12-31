@@ -98,7 +98,7 @@ Item {
         // The arrow
         Rectangle {
           anchors.verticalCenter: parent.verticalCenter
-          width: 32; height: 32; radius: 8
+          width: 32; height: 32; radius: Motion.controlRadius
           color: arrowMouse.containsMouse || root.expanded ? Theme.tint(0.32) : Theme.tint(0.16)
 
           Glyph {
@@ -156,7 +156,7 @@ Item {
 
               width: (options.width - 18) / 4
               height: 46
-              radius: 10
+              radius: Motion.controlRadius
               color: current ? Theme.accent : chipMouse.containsMouse ? Theme.tint(0.32) : Theme.tint(0.16)
               Behavior on color { ColorAnimation { duration: 120 } }
 

@@ -3,12 +3,20 @@
 -----------------------
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
+-- Window corners nest inside the shell frame (Motion.rounding = 24).
+-- The window sits gaps_out + border_size inside the frame hole, so its radius
+-- is the frame radius minus that inset. Same rule as the rest of the shell.
+local frame_rounding = 24
+local gaps_out = 8
+local border_size = 2
+local window_rounding = math.max(0, frame_rounding - gaps_out - border_size)
+
 hl.config({
   general = {
     gaps_in          = 4,
-    gaps_out         = 8,
+    gaps_out         = gaps_out,
 
-    border_size      = 2,
+    border_size      = border_size,
 
     col              = {
       active_border   = "rgba(33ccffee)",
@@ -23,7 +31,7 @@ hl.config({
   },
 
   decoration = {
-    rounding         = 22,
+    rounding         = window_rounding,
     rounding_power   = 4,
 
     active_opacity   = 1.0,

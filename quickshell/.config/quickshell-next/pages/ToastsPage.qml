@@ -31,6 +31,7 @@ Item {
         width: column.width
         entry: modelData
         toast: true
+        radius: Motion.panelInner(14)
       }
     }
   }

@@ -115,7 +115,7 @@ Item {
 
         width: ListView.view.width
         height: rowColumn.implicitHeight
-        radius: 10
+        radius: Motion.panelInner(20, Motion.controlRadius)
         color: modelData.active ? Theme.overlay : mouse.containsMouse ? Theme.surface : "transparent"
 
         function activate() {
@@ -228,7 +228,7 @@ Item {
                 verticalCenter: parent.verticalCenter
               }
               height: 32
-              radius: 8
+              radius: Motion.controlRadius
               color: Theme.surface
 
               TextInput {

@@ -1,11 +1,12 @@
 import QtQuick
+import qs
 
 // An image with rounded corners, drawn by one shader straight from the texture: no mask layer.
 Item {
   id: root
   property alias source: img.source
   property alias status: img.status
-  property real radius: 8
+  property real radius: Motion.controlRadius
   property real blurAmount: 0       // 0 = sharp, 1 = soft backdrop
   property bool squareBottom: false
   property int decodeSize: 0        // fixed decode size; 0 follows the item in coarse steps

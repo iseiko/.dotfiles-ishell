@@ -12,7 +12,7 @@ Rectangle {
 
   height: 26
   width: label.implicitWidth + 20
-  radius: 8
+  radius: Motion.controlRadius
   opacity: enabled ? 1 : 0.5
   color: area.containsMouse && enabled
          ? (accent ? Qt.lighter(Theme.accent, 1.15) : Theme.tint(0.32))

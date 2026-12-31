@@ -26,7 +26,7 @@ Item {
     Rectangle {
       width: parent.width
       height: 50
-      radius: 12
+      radius: Motion.panelInner(20, 10)
       color: boxMouse.containsMouse || root.expanded ? Theme.overlay : Theme.surface
       Behavior on color { ColorAnimation { duration: 120 } }
 

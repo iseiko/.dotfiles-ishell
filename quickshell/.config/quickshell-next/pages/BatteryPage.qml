@@ -184,7 +184,7 @@ Item {
 
         width: column.width
         height: 52
-        radius: 12
+        radius: Motion.panelInner(20, Motion.controlRadius)
         visible: Power.available
         color: selected ? Theme.overlay : optionMouse.containsMouse ? Theme.surface : "transparent"
         border.width: selected ? 1 : 0

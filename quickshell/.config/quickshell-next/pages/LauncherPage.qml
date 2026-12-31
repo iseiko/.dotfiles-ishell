@@ -53,7 +53,7 @@ Item {
     id: searchBox
     anchors { top: parent.top; left: parent.left; right: parent.right; margins: 14 }
     height: 44
-    radius: 10
+    radius: Motion.panelInner(14)
     color: Theme.surface
 
     TextInput {
@@ -106,7 +106,7 @@ Item {
 
       width: ListView.view.width
       height: 44
-      radius: 8
+      radius: Motion.controlRadius
       color: ListView.isCurrentItem ? Theme.overlay
            : mouse.containsMouse    ? Theme.surface : "transparent"
 

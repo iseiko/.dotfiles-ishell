@@ -45,7 +45,7 @@ Item {
       leftMargin: 24; rightMargin: 24; topMargin: 14
     }
     height: 40
-    radius: 10
+    radius: Motion.controlRadius
     color: Theme.surface
 
     TextInput {

@@ -18,6 +18,8 @@ Singleton {
   readonly property real damping: 26
 
   // ---- Geometry ---------------------------------------------------------------
+  // Nested corners stay concentric: a shape inset by `pad` uses radius outer - pad,
+  // so both arcs share a center. Keep looknfeel.lua on the same numbers.
   readonly property int border: 10        // thin sides of the frame and the bridges between islands
   readonly property int barHeight: 40     // height of the three islands of the bar
   readonly property int rounding: 24      // inner corners of the frame
@@ -26,6 +28,23 @@ Singleton {
   readonly property int flare: 20         // concave curve where an island meets the bridge
   readonly property int panelFlare: 32    // the same curve for an open panel
   readonly property int islandPad: 14     // space between an island's wall and its content
+  // Window inset from the frame hole: gaps_out (8) + border_size (2)
+  readonly property int windowGap: 10
+  readonly property int windowRadius: 14  // rounding - windowGap
+  readonly property int controlRadius: 8  // rows, chips and small buttons
+
+  // Radius of a corner that follows a parent of radius `outer`, inset by `pad`.
+  // `minimum` keeps a control from going square when the inset eats the whole curve.
+  function innerRadius(outer, pad, minimum) {
+    const r = outer - pad
+    const floor = minimum === undefined ? 0 : minimum
+    return r < floor ? floor : r
+  }
+
+  // Content inset by `pad` from an open panel
+  function panelInner(pad, minimum) {
+    return innerRadius(panelRadius, pad, minimum)
+  }
 
   readonly property bool running: clock.running
   property int frame: 0                   // ticks once per animated frame, after all springs moved

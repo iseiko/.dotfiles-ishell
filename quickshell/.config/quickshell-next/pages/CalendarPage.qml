@@ -112,7 +112,7 @@ Item {
         spacing: 4
 
         Rectangle {
-          width: 32; height: 32; radius: 8
+          width: 32; height: 32; radius: Motion.controlRadius
           color: prevMouse.containsMouse ? Theme.tint(0.32) : Theme.tint(0.16)
           Glyph {
             anchors.centerIn: parent
@@ -130,7 +130,7 @@ Item {
         }
 
         Rectangle {
-          width: 32; height: 32; radius: 8
+          width: 32; height: 32; radius: Motion.controlRadius
           color: nextMouse.containsMouse ? Theme.tint(0.32) : Theme.tint(0.16)
           Glyph {
             anchors.centerIn: parent
@@ -181,7 +181,7 @@ Item {
 
           width: 46
           height: 40
-          radius: 10
+          radius: Motion.controlRadius
           color: isToday ? Theme.accent
                : isSelected ? Theme.overlay
                : mouse.containsMouse ? Theme.surface : "transparent"

@@ -28,7 +28,7 @@ Rectangle {
   }
 
   height: 52
-  radius: 10
+  radius: Motion.panelInner(20, Motion.controlRadius)
   color: device.connected ? Theme.overlay : hover.hovered ? Theme.surface : "transparent"
 
   HoverHandler { id: hover }

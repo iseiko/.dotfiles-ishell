@@ -67,7 +67,7 @@ Item {
         anchors.centerIn: parent
         width: root.previewWidth
         height: root.previewHeight
-        radius: 12
+        radius: Motion.panelInner(18)
         source: Screenshot.path !== "" ? "file://" + Screenshot.path : ""
       }
     }

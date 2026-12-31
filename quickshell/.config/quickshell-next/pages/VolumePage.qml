@@ -73,6 +73,7 @@ Item {
     DeviceDropdown {
       width: parent.width
       visible: Audio.outputs.length > 0
+      corner: Motion.panelInner(20, 10)
       title: "OUTPUT"
       devices: Audio.outputs
       current: Audio.sink
@@ -88,6 +89,7 @@ Item {
     DeviceDropdown {
       width: parent.width
       visible: Audio.inputs.length > 0
+      corner: Motion.panelInner(20, 10)
       title: "INPUT"
       devices: Audio.inputs
       current: Audio.source

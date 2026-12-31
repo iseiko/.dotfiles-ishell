@@ -24,7 +24,7 @@ Item {
 
         width: (row.width - row.spacing * (KbdLight.stages.length - 1)) / KbdLight.stages.length
         height: row.height
-        radius: 10
+        radius: Motion.controlRadius
         color: current ? Theme.accent : chipMouse.containsMouse ? Theme.tint(0.32) : Theme.tint(0.16)
         Behavior on color { ColorAnimation { duration: 120 } }
 

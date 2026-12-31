@@ -77,7 +77,7 @@ Item {
     transform: Translate { y: -root.sideFold * Motion.barHeight }
 
     Rectangle {
-      width: 32; height: 28; radius: 8
+      width: 32; height: 28; radius: Motion.controlRadius
       color: appMouse.containsMouse || Visibilities.launcher ? Theme.tint(0.32) : "transparent"
 
       Glyph {
@@ -108,7 +108,7 @@ Item {
       Rectangle {
         visible: workspaces.activeIndex >= 0 && workspaces.activeIndex < 5
         x: slide.value
-        width: 28; height: 28; radius: 9
+        width: 28; height: 28; radius: Motion.controlRadius
         color: Theme.accent
       }
 
@@ -122,7 +122,7 @@ Item {
           readonly property bool active: workspaces.activeIndex === index
 
           x: index * 32
-          width: 28; height: 28; radius: 9
+          width: 28; height: 28; radius: Motion.controlRadius
           color: !active && wsMouse.containsMouse ? Theme.tint(0.32) : "transparent"
 
           Text {
@@ -149,7 +149,7 @@ Item {
     Rectangle {
       id: musicChip
       visible: Media.player !== null
-      height: 28; radius: 8
+      height: 28; radius: Motion.controlRadius
       width: chipRow.implicitWidth + 16
       opacity: 1 - Motion.clamp01(Media.flight)
       Binding { target: Visibilities; property: "musicAnchorX"; value: musicChip.x + leftGroup.x + musicChip.width / 2 }
@@ -168,7 +168,7 @@ Item {
 
           RoundedImage {
             anchors.fill: parent
-            radius: 6
+            radius: Motion.innerRadius(musicChip.radius, (musicChip.height - chipArt.height) / 2)
             decodeSize: 64
             source: Media.artUrl
             visible: status === Image.Ready
@@ -233,7 +233,7 @@ Item {
     opacity: root.showClock ? 1 : 0
     anchors.centerIn: parent
     height: 28
-    radius: 8
+    radius: Motion.controlRadius
     width: clockRow.implicitWidth + 24
     color: clockMouse.containsMouse || Visibilities.calendar ? Theme.tint(0.24) : "transparent"
 
@@ -385,7 +385,7 @@ Item {
 
     // Logout menu button
     Rectangle {
-      width: 28; height: 28; radius: 8
+      width: 28; height: 28; radius: Motion.controlRadius
       color: Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, pwrMouse.containsMouse || Visibilities.power ? 0.30 : 0)
 
       Glyph {

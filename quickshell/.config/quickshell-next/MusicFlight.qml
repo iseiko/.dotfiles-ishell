@@ -152,9 +152,9 @@ Item {
     x: root.lerp(root.artFrom.x, root.artTo.x, root.m) - width / 2
     y: root.lerp(root.artFrom.y, root.artTo.y, root.m) - height / 2
 
-    // The corners are 6px in the bar and 20px in the popup, on screen. They are divided by the
-    // scale because the whole thing is shrunk.
-    readonly property real corner: root.lerp(6, 20, root.m) / scale
+    // Corners follow the chip in the bar and the panel inset in the popup, on screen.
+    // They are divided by the scale because the whole thing is shrunk.
+    readonly property real corner: root.lerp(Motion.innerRadius(Motion.controlRadius, 4), Motion.panelInner(20), root.m) / scale
 
     // Without art: the same gray square and note as the popup
     Rectangle {

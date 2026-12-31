@@ -12,6 +12,7 @@ Item {
   property var devices: []        // the audio nodes to choose from
   property var current: null      // the one in use
   property bool expanded: false
+  property real corner: 10
 
   signal toggled()                // the box was clicked
   signal chosen(var device)       // a device was chosen
@@ -28,7 +29,7 @@ Item {
     Rectangle {
       width: parent.width
       height: 50
-      radius: 12
+      radius: root.corner
       color: boxMouse.containsMouse || root.expanded ? Theme.overlay : Theme.surface
       Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -98,7 +99,7 @@ Item {
 
           width: ListView.view.width
           height: 38
-          radius: 8
+          radius: Motion.controlRadius
           color: rowMouse.containsMouse ? Theme.overlay : "transparent"
 
           Text {

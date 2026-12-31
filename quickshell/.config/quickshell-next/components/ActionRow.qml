@@ -12,7 +12,7 @@ Rectangle {
   signal triggered()
 
   height: subtitle !== "" ? 50 : 40
-  radius: 8
+  radius: Motion.controlRadius
   opacity: enabled ? 1 : 0.45
   color: area.containsMouse && enabled ? Theme.overlay : "transparent"
 

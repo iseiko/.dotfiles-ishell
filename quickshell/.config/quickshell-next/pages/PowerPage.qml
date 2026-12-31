@@ -57,7 +57,7 @@ Item {
         required property var modelData
         required property int index
 
-        width: 104; height: 104; radius: 16
+        width: 104; height: 104; radius: Motion.panelInner(20)
         color: root.currentIndex === index ? Theme.tint(0.32) : Theme.tint(0.16)
         border.width: root.currentIndex === index ? 2 : 0
         border.color: modelData.label === "Shutdown" ? Theme.danger : Theme.accent

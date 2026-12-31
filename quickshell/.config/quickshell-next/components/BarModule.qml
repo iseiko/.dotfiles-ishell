@@ -20,7 +20,7 @@ Rectangle {
   signal scrolled(real delta)      // positive = scrolled up
 
   height: 28
-  radius: 8
+  radius: Motion.controlRadius
   width: row.implicitWidth + 16
   color: area.containsMouse && clickable || active ? Theme.tint(0.32) : "transparent"
 
@@ -74,7 +74,7 @@ Rectangle {
     y: root.height + 14
     width: tipText.implicitWidth + 20
     height: tipText.implicitHeight + 12
-    radius: 8
+    radius: Motion.controlRadius
     color: Theme.surface
     border.width: 1
     border.color: Theme.overlay

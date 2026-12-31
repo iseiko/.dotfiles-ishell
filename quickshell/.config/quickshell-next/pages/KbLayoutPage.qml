@@ -64,7 +64,7 @@ Item {
 
         width: ListView.view.width
         height: 50
-        radius: 12
+        radius: Motion.panelInner(20, Motion.controlRadius)
         // the cursor of the keyboard (arrows) or the mouse
         color: ListView.isCurrentItem || mouse.containsMouse ? Theme.overlay : "transparent"
         border.width: inUse ? 1 : 0
@@ -75,7 +75,7 @@ Item {
         Rectangle {
           id: badge
           anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-          width: 42; height: 28; radius: 8
+          width: 42; height: 28; radius: Motion.innerRadius(row.radius, 10, 4)
           color: row.inUse ? Theme.accent : Theme.surface
 
           Text {

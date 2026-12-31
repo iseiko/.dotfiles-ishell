@@ -11,6 +11,7 @@ Singleton {
   readonly property int barHeight: Motion.barHeight
   readonly property int rounding: Motion.rounding
   readonly property int popoutRounding: Motion.panelRadius
+  readonly property int windowRadius: Motion.windowRadius
 
   // true:  solid iOS look, black base and gray groups, with the accent of the wallpaper
   // false: every color from the wallpaper (colors.json, written by matugen)

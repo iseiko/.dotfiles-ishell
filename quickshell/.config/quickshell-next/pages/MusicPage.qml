@@ -44,7 +44,7 @@ Item {
       id: artBox
       width: parent.width
       height: width
-      radius: 20
+      radius: Motion.panelInner(20)
       // With a picture this is only an empty place for it, so it has no color (otherwise a gray
       // box is seen while the picture is still flying in)
       color: Media.artUrl === "" ? Theme.surface : "transparent"

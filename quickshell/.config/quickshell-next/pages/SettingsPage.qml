@@ -15,6 +15,8 @@ Item {
 
   implicitWidth: 1040
   implicitHeight: 680
+  readonly property real inset: 12
+  readonly property real cardRadius: Motion.panelInner(inset)
   // A privileged command may still be waiting for authorization: keep the page alive until it ends
   readonly property bool busy: setChargeLimitProc.running || powerButtonProc.running || removeProc.running
                                || applyMonitorProc.running || profilePictureSaveProc.running
@@ -740,7 +742,7 @@ Item {
     implicitWidth: actionText.implicitWidth + 28
     width: implicitWidth
     height: 38
-    radius: 10
+    radius: Motion.controlRadius
     color: disabled ? Theme.surface : emphasized ? Theme.accent
          : actionMouse.containsMouse ? Theme.overlay : Theme.surface
     opacity: disabled ? 0.5 : 1
@@ -769,7 +771,7 @@ Item {
     property string icon: ""
     implicitWidth: 220
     implicitHeight: 104
-    radius: 16
+    radius: root.cardRadius
     color: Theme.surface
     Glyph {
       anchors { left: parent.left; top: parent.top; leftMargin: 14; topMargin: 12 }
@@ -812,7 +814,7 @@ Item {
     property var samples: []
     implicitWidth: 300
     implicitHeight: 190
-    radius: 16
+    radius: root.cardRadius
     color: Theme.surface
     Text {
       anchors { left: parent.left; top: parent.top; leftMargin: 16; topMargin: 14 }
@@ -868,7 +870,7 @@ Item {
       id: sidebar
       width: 210
       height: parent.height
-      radius: 20
+      radius: root.cardRadius
       color: Theme.surface
       clip: true
 
@@ -892,7 +894,7 @@ Item {
             required property string modelData
             width: sidebar.width - 32
             height: 42
-            radius: 10
+            radius: Motion.controlRadius
             color: root.activeTab === modelData ? Theme.overlay
                  : tabMouse.containsMouse ? Theme.tint(0.18) : "transparent"
             Row {
@@ -975,7 +977,7 @@ Item {
                 Rectangle {
                   width: parent.width
                   height: 112
-                  radius: 16
+                  radius: root.cardRadius
                   color: Theme.surface
                   Row {
                     anchors { fill: parent; margins: 16 }
@@ -1147,7 +1149,7 @@ Item {
                 Rectangle {
                   width: parent.width
                   height: displayControls.implicitHeight + 36
-                  radius: 16
+                  radius: root.cardRadius
                   color: Theme.surface
                   Column {
                     id: displayControls
@@ -1337,7 +1339,7 @@ Item {
                     required property var modelData
                     width: parent.width
                     height: cardColumn.implicitHeight + 24
-                    radius: 14
+                    radius: root.cardRadius
                     color: Theme.surface
                     Column {
                       id: cardColumn
@@ -1438,7 +1440,7 @@ Item {
                 Rectangle {
                   width: parent.width
                   height: 202
-                  radius: 16
+                  radius: root.cardRadius
                   color: Theme.surface
                   Column {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
@@ -1506,7 +1508,7 @@ Item {
                 Rectangle {
                   width: parent.width
                   height: 126
-                  radius: 16
+                  radius: root.cardRadius
                   color: Theme.surface
                   Column {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
@@ -1539,7 +1541,7 @@ Item {
                 Rectangle {
                   width: parent.width
                   height: 154
-                  radius: 16
+                  radius: root.cardRadius
                   color: Theme.surface
                   Column {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
@@ -1617,7 +1619,7 @@ Item {
                   height: 42
                   Rectangle {
                     anchors.fill: parent
-                    radius: 10
+                    radius: Motion.controlRadius
                     color: Theme.surface
                     TextInput {
                       id: appSearch
@@ -1679,7 +1681,7 @@ Item {
                     required property var modelData
                     width: parent.width
                     height: 56
-                    radius: 11
+                    radius: root.cardRadius
                     color: Theme.surface
 
                     Column {
@@ -1787,7 +1789,7 @@ Item {
       anchors.centerIn: parent
       width: Math.min(420, parent.width - 40)
       height: 200
-      radius: 18
+      radius: Motion.panelInner(20)
       color: Theme.surface
       Column {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
@@ -1849,7 +1851,7 @@ Item {
       anchors.centerIn: parent
       width: Math.min(parent.width - 48, 760)
       height: Math.min(parent.height - 48, 560)
-      radius: 22
+      radius: 16
       color: Theme.surface
       border.width: 1
       border.color: Theme.overlay
@@ -1924,13 +1926,13 @@ Item {
             required property string fileName
             width: profilePicturesGrid.cellWidth - 12
             height: profilePicturesGrid.cellHeight - 12
-            radius: 14
+            radius: Motion.innerRadius(profilePickerCard.radius, 18, Motion.controlRadius)
             color: Theme.overlay
             clip: true
 
             RoundedImage {
               anchors.fill: parent
-              radius: 14
+              radius: pictureTile.radius
               source: "file://" + pictureTile.filePath
             }
             Rectangle {

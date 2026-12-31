@@ -75,7 +75,7 @@ Item {
     Rectangle {
       width: parent.width
       height: 48
-      radius: 12
+      radius: Motion.panelInner(20, Motion.controlRadius)
       color: Theme.surface
 
       Column {
@@ -166,6 +166,7 @@ Item {
           NotificationCard {
             width: row.width
             entry: row.modelData.entry
+            radius: Motion.panelInner(20, Motion.controlRadius)
           }
         }
       }

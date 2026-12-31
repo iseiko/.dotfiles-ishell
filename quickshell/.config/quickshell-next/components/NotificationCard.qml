@@ -22,7 +22,7 @@ Rectangle {
   }
 
   height: content.implicitHeight + 24
-  radius: 14
+  radius: Motion.panelInner(20, Motion.controlRadius)
   color: Theme.surface
   border.width: critical ? 2 : 0
   border.color: Theme.danger
@@ -56,7 +56,7 @@ Rectangle {
 
       RoundedImage {
         width: 40; height: 40
-        radius: 10
+        radius: Motion.innerRadius(card.radius, 12, 6)
         visible: card.iconSource !== ""
         source: card.iconSource
       }
@@ -124,7 +124,7 @@ Rectangle {
           required property var modelData
           height: 28
           width: actionText.implicitWidth + 24
-          radius: 8
+          radius: Motion.controlRadius
           color: actionMouse.containsMouse ? Theme.accent : Theme.tint(0.32)
 
           Text {

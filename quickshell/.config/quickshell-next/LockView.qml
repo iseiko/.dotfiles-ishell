@@ -580,6 +580,9 @@ Item {
     anchors.topMargin: 22 + Math.round(content.authT * 18)
     width: Math.min(448, parent.width - 80)
     height: 204
+    readonly property real cardRadius: 34
+    readonly property real artPad: 18
+    readonly property real artRadius: Motion.innerRadius(cardRadius, artPad)
 
     opacity: content.late
     transform: Translate { y: (1 - content.late) * 16 }
@@ -644,7 +647,7 @@ Item {
 
     Rectangle {
       anchors.fill: parent
-      radius: 34
+      radius: mediaCard.cardRadius
       color: mediaCard.coverTint
       opacity: wallpaperProbe.status === Image.Ready ? 0.55 : 0.92
     }
@@ -659,24 +662,24 @@ Item {
       property vector2d screen: Qt.vector2d(Math.max(1, content.width), Math.max(1, content.height))
       property vector2d origin: Qt.vector2d(mediaCard.x, mediaCard.y)
       property vector2d texSize: Qt.vector2d(Math.max(1, wallpaperProbe.implicitWidth), Math.max(1, wallpaperProbe.implicitHeight))
-      property real radius: 34
+      property real radius: mediaCard.cardRadius
       property real blur: 7
     }
 
     Rectangle {
       anchors.fill: parent
-      radius: 34
+      radius: mediaCard.cardRadius
       color: mediaCard.coverTint
       opacity: 0.22
     }
     Rectangle {
       anchors.fill: parent
-      radius: 34
+      radius: mediaCard.cardRadius
       color: Qt.rgba(0.04, 0.05, 0.07, 0.28)
     }
     Rectangle {
       anchors.fill: parent
-      radius: 34
+      radius: mediaCard.cardRadius
       gradient: Gradient {
         GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.22) }
         GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.04) }
@@ -695,12 +698,12 @@ Item {
 
       Rectangle {
         anchors.fill: parent
-        radius: 24
+        radius: mediaCard.artRadius
         color: Qt.rgba(0, 0, 0, 0.16)
 
         RoundedImage {
           anchors.fill: parent
-          radius: 24
+          radius: mediaCard.artRadius
           source: Media.artUrl
           visible: Media.artUrl !== ""
         }

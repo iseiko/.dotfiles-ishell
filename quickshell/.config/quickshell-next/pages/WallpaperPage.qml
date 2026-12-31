@@ -52,7 +52,7 @@ Item {
     layer.effect: ShaderEffect {
       fragmentShader: "../shaders/clip.frag.qsb"
       property vector2d size: Qt.vector2d(Math.max(1, list.width), Math.max(1, list.height))
-      property real radius: 16
+      property real radius: Motion.panelInner(14)
     }
     currentIndex: 0
 
@@ -79,12 +79,12 @@ Item {
 
       width: 240
       height: ListView.view.height
-      radius: 16
+      radius: Motion.panelInner(14)
       color: Theme.surface
 
       RoundedImage {
         anchors.fill: parent
-        radius: 16
+        radius: parent.radius
         decodeSize: 480
         source: "file://" + parent.filePath
       }

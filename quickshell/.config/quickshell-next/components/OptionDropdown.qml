@@ -22,7 +22,7 @@ Item {
   Rectangle {
     width: parent.width
     height: 50
-    radius: 12
+    radius: 10
     color: root.expanded ? Theme.overlay : Theme.surface
     Text {
       anchors { left: parent.left; top: parent.top; leftMargin: 12; topMargin: 7 }
@@ -69,7 +69,7 @@ Item {
       required property string modelData
       width: optionList.width
       height: 38
-      radius: 8
+      radius: Motion.controlRadius
       color: modelData === root.selected ? Theme.tint(0.2)
            : optionMouse.containsMouse ? Theme.overlay : "transparent"
       Text {
